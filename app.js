@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { furnish, bakeTexture } from './decor.mjs?v=54484396ad7a'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
+import { furnish, bakeTexture } from './decor.mjs?v=18ceff1c77fc'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { Walker } from './walking.mjs?v=9880ceebedd4';
 import { Reflector } from './vendor/Reflector.js';
@@ -19,7 +19,6 @@ const defaults = {
   labels: true,
   livingLayout: 'daily',
   bed1Layout: 'work',
-  bed2Layout: 'window',
   measured: {},
 };
 let saved = {};
@@ -195,15 +194,6 @@ PRODUCTS.push(
     url: 'https://www.ikea.com/es/es/p/pax-estructura-armario-blanco-90458235/',
   },
   {
-    id: 'ledge',
-    name: 'Repisa para el móvil: estante para cuadros MOSSLANDA 55 cm, blanco',
-    seller: 'IKEA',
-    price: 4.99,
-    dims: '55 × 12 cm · con reborde delante',
-    note: 'Junto a la almohada, atornillada al costado del armario: no se taladra la pared. Solo hace falta con «Armario junto a la cama»; en las otras el móvil se deja en la mesa.',
-    url: 'https://www.ikea.com/es/es/p/mosslanda-estante-cuadros-blanco-40291766/',
-  },
-  {
     id: 'workdesk',
     name: 'Escritorio elevable eléctrico TROTTEN 120 × 70, efecto fresno / blanco',
     seller: 'IKEA',
@@ -307,7 +297,7 @@ const ROOM_OF = {
     'desk',
     'foldchair',
   ],
-  'Dormitorio 2': ['bed', 'mattress', 'rack', 'ledge', 'workdesk', 'workchair'],
+  'Dormitorio 2': ['bed', 'mattress', 'rack', 'workdesk', 'workchair'],
   Cocina: ['washer', 'fridge', 'microwave', 'dishwasher'],
 };
 for (const p of PRODUCTS)
@@ -337,23 +327,6 @@ const LAYOUTS = [
   { id: 'guests', name: 'Comida con invitados', note: 'Mesa extendida a 120 junto al sofá: cinco personas.' },
   { id: 'bed', name: 'Noche', note: 'Arrastre abierto sin cojines de respaldo: cama de 128 × 190 cm.' },
 ];
-const BED2_LAYOUTS = [
-  {
-    id: 'window',
-    name: 'Armario junto a la cama',
-    note: 'La primera. Armario junto a la cama, con la repisa del móvil; mesa en el rincón de la entrada, sobre el enchufe pero en la zona con menos luz y pegada al giro de la puerta.',
-  },
-  {
-    id: 'swap',
-    name: 'Mesa junto a la cama',
-    note: 'Mesa más cerca de la ventana; su extremo queda junto a la almohada y hace de mesilla. Armario en el rincón de la entrada: se usa desde el paso de la puerta. La pared izquierda queda libre.',
-  },
-  {
-    id: 'turned',
-    name: 'Mesa junto a la cama, armario girado',
-    note: 'El armario, de espaldas a la pared de la puerta. No gana sitio: su frente queda a 33 cm del final de la mesa y no hay dónde ponerse para usarlo.',
-  },
-];
 if (!LAYOUTS.some((l) => l.id === state.livingLayout)) state.livingLayout = defaults.livingLayout;
 const BED1_LAYOUTS = [
   {
@@ -367,7 +340,7 @@ const BED1_LAYOUTS = [
     note: 'Quedan 57 cm de paso y más pasillo, pero el colchón es corto para 1,85 m.',
   },
 ];
-if (!BED2_LAYOUTS.some((l) => l.id === state.bed2Layout)) state.bed2Layout = defaults.bed2Layout;
+delete state.bed2Layout;
 if (!BED1_LAYOUTS.some((l) => l.id === state.bed1Layout)) state.bed1Layout = defaults.bed1Layout;
 if (!state.measured || typeof state.measured !== 'object') state.measured = {};
 function persist() {
@@ -1011,12 +984,7 @@ function build() {
   box(5.515, 0.81, 6.14, 0.22, 0.02, 0.39, mats.white);
   cylinder(5.52, 0.823, 6.14, 0.022, 0.006, tap);
   if (state.furniture)
-    furnish(
-      model,
-      mats,
-      { living: state.livingLayout, bed1: state.bed1Layout, bed2: state.bed2Layout },
-      registerInteractive,
-    );
+    furnish(model, mats, { living: state.livingLayout, bed1: state.bed1Layout }, registerInteractive);
   addDetails();
   addDaylight();
   updateDaylight();
@@ -2419,14 +2387,6 @@ const layoutGroups = [
     buttons: 'bed1Buttons',
     note: 'bed1Note',
     start: 'bed1',
-  },
-  {
-    key: 'bed2Layout',
-    list: BED2_LAYOUTS,
-    select: 'bed2LayoutPlan',
-    buttons: 'bed2Buttons',
-    note: 'bed2Note',
-    start: 'bed2',
   },
 ];
 function showLayout() {

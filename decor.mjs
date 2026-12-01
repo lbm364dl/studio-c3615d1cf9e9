@@ -218,8 +218,7 @@ const shadowTexture = (() => {
 // `register(spec)`: da de alta una pieza que se abre al pulsarla (ver «Piezas que se abren» en app.js).
 export function furnish(parent, mats, layouts = {}, register = () => {}) {
   const layout = layouts.living || 'daily',
-    bed1Layout = layouts.bed1 || 'work',
-    bed2Layout = layouts.bed2 || 'window';
+    bed1Layout = layouts.bed1 || 'work';
   const fabric = (color) =>
     new THREE.MeshPhysicalMaterial({
       color,
@@ -1302,17 +1301,13 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
   // derecha, a unos 85 cm de la pared de la entrada, y otro en la pared de la ventana, en su
   // extremo derecho. Los dos enchufes están a la derecha: por eso la mesa va siempre a ese lado.
   // La cama es siempre el canapé de 135 atravesado en la ventana, con la cabeza a la derecha.
-  // Tres distribuciones (BED2_LAYOUTS en app.js) con el mismo armario, mesa y silla:
-  //  · 'window': armario junto a la cama, con la repisa del móvil en su costado, y mesa en el
-  //    rincón de la entrada.
-  //  · 'swap': mesa junto a la cama (su extremo hace de mesilla y recibe más luz) y armario en el
-  //    rincón de la entrada, con la trasera en la pared derecha: se usa desde el paso de la puerta.
-  //  · 'turned': como 'swap', pero con el armario girado, de espaldas a la pared de la puerta. Es
-  //    la duda del comprador (27/11/2026) y no gana sitio: entre el colchón y esa pared hay
-  //    2,19 m y harían falta 2,43 (mesa 1,20 + 60 de paso ante el armario + 58 de fondo + 5); su
-  //    frente queda a 33 cm del final de la mesa.
-  // Descartadas por el comprador: mesa de cara a la ventana (no deja pasar a la cama) y mesa
-  // bajo la ventana con cama de 105 al fondo (no quiere una cama más estrecha).
+  // Distribución elegida por el comprador (01/12/2026): mesa junto a la cama (su extremo hace de
+  // mesilla para el móvil y recibe más luz) y armario en el rincón de la entrada, con la trasera
+  // en la pared derecha: se usa desde el paso de la puerta.
+  // Descartadas: armario junto a la cama con la mesa en el rincón de la entrada (la primera);
+  // armario girado de espaldas a la pared de la puerta (no gana sitio: entre el colchón y esa
+  // pared hay 2,19 m y harían falta 2,43); mesa de cara a la ventana (no deja pasar a la cama) y
+  // mesa bajo la ventana con cama de 105 al fondo (no quiere una cama más estrecha).
   // A la cama atravesada solo se entra por un lado largo: a los pies quedan 13 cm.
   Object.assign(mats, {
     blind: Object.assign(fabric('#e2dccd'), { side: THREE.DoubleSide }),
@@ -1322,22 +1317,10 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
   // Dónde va cada pieza. `rot` gira la pieza sobre el suelo; `park` es adónde se aparta la silla
   // cuando la mesa sube (en el sistema de la mesa: x hacia el fondo de la mesa, z a lo largo) y
   // `shift`, cuánto se sienta uno desviado del centro de la mesa.
-  const plans = {
-      window: {
-        rack: { x: 4.54, z: 2.07 },
-        ledge: [4.545, 1.635, 0],
-        desk: { x: 4.48, z: 3.07, park: [-1.21, -0.5] },
-      },
-      swap: {
-        desk: { x: 4.48, z: 2.23, park: [-1.21, 0.22] },
-        rack: { x: 4.54, z: 3.305 },
-      },
-      turned: {
-        desk: { x: 4.48, z: 2.18, park: [-1.21, 0.22] },
-        rack: { x: 4.455, z: 3.4, rot: -Math.PI / 2 },
-      },
-    },
-    plan = plans[bed2Layout] || plans.window;
+  const plan = {
+    desk: { x: 4.48, z: 2.23, park: [-1.21, 0.22] },
+    rack: { x: 4.54, z: 3.305 },
+  };
   // Canapé TJÅLLE de 135 × 190 (197 × 142 cm) con colchón VALEVÅG.
   tjalle({ x: 3.855, z: 0.77, L: 1.97, W: 1.42, id: 'bed2-canape', bedTag: 'bed', mattressTag: 'mattress' });
   contact(3.855, 0.77, 2.1, 1.6);
@@ -1429,22 +1412,6 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     contact(0, 0, D + 0.1, W + 0.1, G);
     tag(null);
     register({ id: 'bed2-drawers', kind: 'slide', object: drawer, axis: 'x', distance: -0.36 });
-  };
-  // Repisa para el móvil junto a la almohada: estante para cuadros IKEA MOSSLANDA de 55 × 12, con
-  // el móvil encima, a la altura del colchón. Solo en 'window', atornillada al costado del
-  // armario que da a la cama (no a la pared); en las otras el móvil se deja en la mesa. Se dibuja
-  // a lo largo de x con el respaldo en +z y luego se gira.
-  const ledge = (x, z, rot) => {
-    const G = new THREE.Group();
-    G.position.set(x, 0, z);
-    G.rotation.y = rot;
-    parent.add(G);
-    tag('ledge');
-    soft(0, 0.85, 0, 0.55, 0.012, 0.12, mats.ikeaWhite, 0.003, false, G);
-    soft(0, 0.88, 0.054, 0.55, 0.07, 0.012, mats.ikeaWhite, 0.003, false, G);
-    soft(0, 0.865, -0.054, 0.55, 0.03, 0.012, mats.ikeaWhite, 0.003, false, G);
-    tag(null);
-    soft(0.08, 0.861, 0, 0.15, 0.008, 0.072, mats.dark, 0.003, false, G);
   };
   // Escritorio elevable eléctrico IKEA TROTTEN de 120 × 70: tablero efecto fresno y estructura
   // blanca de dos columnas telescópicas sobre pies en T, con travesaño y mando. Altura de 71 a
@@ -1608,7 +1575,6 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
   };
   workDesk(plan.desk);
   rack(plan.rack);
-  if (plan.ledge) ledge(...plan.ledge);
   // Sin estor: la ventana tiene persiana (app.js).
   // La encimera de la cocina se deja vacía: aún no hay nada elegido para ella.
   // Microondas LG MS2082H de 20 L (43,9 × 25,8 × 33,9 cm; color sin comprobar) en el hueco abierto bajo el

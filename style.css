@@ -959,8 +959,7 @@ aside h1 {
   color: white;
 }
 #layoutNote,
-#bed1Note,
-#bed2Note {
+#bed1Note {
   margin: 10px 2px 2px;
   font-size: 11px;
   line-height: 1.5;
@@ -972,8 +971,7 @@ aside h1 {
     font-size: 14px;
   }
   #layoutNote,
-#bed1Note,
-#bed2Note {
+#bed1Note {
     font-size: 12px;
   }
 }
@@ -1437,7 +1435,6 @@ aside details {
 }
 #layoutNote,
 #bed1Note,
-#bed2Note,
 #noLayouts {
   color: #56635a;
   font-size: 13px;
