@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { furnish, bakeTexture } from './decor.mjs?v=8e1813613bdb'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
+import { furnish, bakeTexture } from './decor.mjs?v=54484396ad7a'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { Walker } from './walking.mjs?v=9880ceebedd4';
 import { Reflector } from './vendor/Reflector.js';
@@ -186,22 +186,48 @@ PRODUCTS.push(
     url: 'https://www.ikea.com/es/es/p/valevag-colchon-muelles-ensacados-firme-azul-claro-80531731/',
   },
   {
-    id: 'wardrobe',
-    name: 'Armario PAX / MEHAMN / AULI, blanco y espejo',
+    id: 'rack',
+    name: 'Armario abierto PAX 75 × 58 × 236 con interior KOMPLEMENT, blanco',
     seller: 'IKEA',
-    price: 730,
-    dims: '200 × 66 × 236 cm · correderas, una hoja de espejo',
-    note: '610 € la combinación, más 3 cajones (111 €) y una barra (9 €).',
-    url: 'https://www.ikea.com/es/es/p/pax-mehamn-auli-armario-con-puertas-correderas-blanco-ambos-lados-blanco-espejo-s69561362/',
+    price: 154,
+    dims: 'Sin puertas · barra a 2 m para abrigos largos · tres baldas y un cajón',
+    note: 'Estructura 80 €, barra 9 €, tres baldas a 11 € y un cajón 32 €. Baldas y barra se recolocan cada 3,2 cm. Se fija a la pared.',
+    url: 'https://www.ikea.com/es/es/p/pax-estructura-armario-blanco-90458235/',
+  },
+  {
+    id: 'ledge',
+    name: 'Repisa para el móvil: estante para cuadros MOSSLANDA 55 cm, blanco',
+    seller: 'IKEA',
+    price: 4.99,
+    dims: '55 × 12 cm · con reborde delante',
+    note: 'Junto a la almohada, atornillada al costado del armario: no se taladra la pared. Solo hace falta con «Armario junto a la cama»; en las otras el móvil se deja en la mesa.',
+    url: 'https://www.ikea.com/es/es/p/mosslanda-estante-cuadros-blanco-40291766/',
+  },
+  {
+    id: 'workdesk',
+    name: 'Escritorio elevable eléctrico TROTTEN 120 × 70, efecto fresno / blanco',
+    seller: 'IKEA',
+    price: 179,
+    dims: '120 × 70 cm · altura de 71 a 118 cm · hasta 50 kg',
+    note: 'Elegido por la altura: llega a 118 cm para trabajar de pie siendo alto.',
+    url: 'https://www.ikea.com/es/es/p/trotten-escritorio-elevable-electrico-laminado-efecto-fresno-blanco-s39621881/',
+  },
+  {
+    id: 'workchair',
+    name: 'Silla ergonómica SIHOO Doro C300 Pro',
+    seller: 'Amazon',
+    price: 299.99,
+    dims: 'Malla · lumbar que acompaña a la espalda · fondo de asiento regulable · brazos 6D · reposacabezas',
+    note: 'La versión Pro: asiento más ancho y de fondo regulable, pensada para gente alta. Medidas sin comprobar: mirar que los brazos entren bajo la mesa. El anuncio visto es en blanco.',
+    url: 'https://www.amazon.es/dp/B0CW2KQQQF',
   },
   {
     id: 'desk',
     name: 'Mesa abatible de pared NORBERG, blanca',
     seller: 'IKEA',
     price: 35,
-    qty: 2,
     dims: '74 × 60 cm abierta · recogida cuelga pegada a la pared',
-    note: 'Una en cada dormitorio. Va atornillada: comprobar de qué es cada pared.',
+    note: 'Va atornillada: comprobar de qué es la pared.',
     url: 'https://www.ikea.com/es/es/p/norberg-mesa-plegable-pared-blanco-30180504/',
   },
   {
@@ -209,9 +235,8 @@ PRODUCTS.push(
     name: 'Silla plegable FRÖSVI, blanco / Knisa gris claro',
     seller: 'IKEA',
     price: 29.99,
-    qty: 2,
     dims: '43 × 49 × 78 cm · asiento a 48 · plegada 88 × 8 cm',
-    note: 'Asiento y respaldo acolchados. Una en cada dormitorio.',
+    note: 'Asiento y respaldo acolchados.',
     url: 'https://www.ikea.com/es/es/p/frosvi-silla-plegable-blanco-knisa-gris-claro-20534332/',
   },
 );
@@ -272,8 +297,17 @@ PRODUCTS.push(
 );
 // Estancia de cada producto, para la lista de la compra.
 const ROOM_OF = {
-  'Dormitorio 1': ['bed1-bed', 'bed1-mattress', 'headboard', 'nightstand', 'projector', 'shelf'],
-  'Dormitorio 2': ['bed', 'mattress', 'wardrobe', 'desk', 'foldchair'],
+  'Dormitorio 1': [
+    'bed1-bed',
+    'bed1-mattress',
+    'headboard',
+    'nightstand',
+    'projector',
+    'shelf',
+    'desk',
+    'foldchair',
+  ],
+  'Dormitorio 2': ['bed', 'mattress', 'rack', 'ledge', 'workdesk', 'workchair'],
   Cocina: ['washer', 'fridge', 'microwave', 'dishwasher'],
 };
 for (const p of PRODUCTS)
@@ -306,13 +340,18 @@ const LAYOUTS = [
 const BED2_LAYOUTS = [
   {
     id: 'window',
-    name: 'Cama en la ventana',
-    note: 'Elegida. Armario con espejo y mesa abatible: pulsa la mesa para abrirla o recogerla.',
+    name: 'Armario junto a la cama',
+    note: 'La primera. Armario junto a la cama, con la repisa del móvil; mesa en el rincón de la entrada, sobre el enchufe pero en la zona con menos luz y pegada al giro de la puerta.',
   },
   {
-    id: 'couple',
-    name: 'Cama a lo largo',
-    note: 'Cabeza bajo la ventana: pasillo de 68 cm y salida por los pies; armario de 150, sin escritorio.',
+    id: 'swap',
+    name: 'Mesa junto a la cama',
+    note: 'Mesa más cerca de la ventana; su extremo queda junto a la almohada y hace de mesilla. Armario en el rincón de la entrada: se usa desde el paso de la puerta. La pared izquierda queda libre.',
+  },
+  {
+    id: 'turned',
+    name: 'Mesa junto a la cama, armario girado',
+    note: 'El armario, de espaldas a la pared de la puerta. No gana sitio: su frente queda a 33 cm del final de la mesa y no hay dónde ponerse para usarlo.',
   },
 ];
 if (!LAYOUTS.some((l) => l.id === state.livingLayout)) state.livingLayout = defaults.livingLayout;
@@ -738,7 +777,7 @@ function build() {
     -0.12,
     [
       { a: 1.27, b: 2.02, type: 'balcony' },
-      { a: 3.32, b: 4.42, type: 'window' },
+      { a: 3.5, b: 4.5, type: 'window' },
       { a: 5.34, b: 6.1, type: 'window' },
     ],
     0.24,
@@ -924,9 +963,18 @@ function build() {
   box(5.19, 1.0, 6.44, 0.84, 1.95, 0.025, mats.glass);
   box(5.19, 1.99, 6.44, 0.86, 0.035, 0.035, mats.metal);
   box(5.44, 0.5, 5.53, 0.4, 0.76, 0.57, mats.oak);
-  box(5.42, 0.91, 5.53, 0.43, 0.08, 0.6, mats.white);
-  box(5.42, 0.956, 5.53, 0.22, 0.012, 0.3, mats.tile);
-  box(5.58, 1.04, 5.53, 0.025, 0.2, 0.025, mats.metal);
+  // Encimera de cerámica con el seno hundido: cuatro bordes alrededor del hueco (26 × 34 cm) y
+  // el fondo 6 cm más abajo. Grifo cromado en el borde de la pared, con el caño hacia el seno.
+  const tap = material('#d3d6d8', { roughness: 0.22 });
+  box(5.2375, 0.91, 5.53, 0.065, 0.08, 0.6, mats.white);
+  box(5.5825, 0.91, 5.53, 0.105, 0.08, 0.6, mats.white);
+  box(5.4, 0.91, 5.295, 0.26, 0.08, 0.13, mats.white);
+  box(5.4, 0.91, 5.765, 0.26, 0.08, 0.13, mats.white);
+  box(5.4, 0.885, 5.53, 0.26, 0.01, 0.34, mats.white);
+  cylinder(5.4, 0.892, 5.53, 0.02, 0.004, tap);
+  cylinder(5.585, 1.02, 5.53, 0.016, 0.14, tap);
+  box(5.53, 1.08, 5.53, 0.13, 0.02, 0.024, tap);
+  box(5.585, 1.1, 5.53, 0.02, 0.012, 0.06, tap);
   const mirror = new Reflector(new THREE.CircleGeometry(0.27, 64), {
     textureWidth: 512,
     textureHeight: 512,
@@ -946,14 +994,22 @@ function build() {
   rim.position.copy(mirror.position);
   rim.rotation.copy(mirror.rotation);
   model.add(rim);
-  const bowl = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), mats.white);
-  // Inodoro: cisterna contra la pared este, taza hacia el paso.
-  bowl.position.set(5.22, 0.36, 6.14);
-  bowl.scale.set(0.2, 0.22, 0.28);
+  // Inodoro de tanque bajo: cisterna contra la pared este y taza alargada hacia el paso
+  // (64 cm de fondo desde la pared). La taza es media esfera hacia abajo, cerrada por el
+  // asiento y la tapa; el pie baja recto hasta el suelo.
+  const bowl = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+    mats.white,
+  );
+  bowl.position.set(5.2, 0.4, 6.14);
+  bowl.scale.set(0.2, 0.3, 0.17);
   model.add(bowl);
-  cylinder(5.22, 0.16, 6.14, 0.12, 0.3, mats.white);
-  box(5.51, 0.54, 6.14, 0.18, 0.62, 0.41, mats.white);
-  cylinder(5.18, 0.54, 6.14, 0.19, 0.045, mats.white).scale.z = 1.3;
+  box(5.36, 0.19, 6.14, 0.48, 0.38, 0.2, mats.white);
+  cylinder(5.2, 0.411, 6.14, 0.172, 0.022, mats.white).scale.x = 1.18;
+  cylinder(5.2, 0.431, 6.14, 0.166, 0.018, mats.white).scale.x = 1.18;
+  box(5.52, 0.6, 6.14, 0.2, 0.4, 0.37, mats.white);
+  box(5.515, 0.81, 6.14, 0.22, 0.02, 0.39, mats.white);
+  cylinder(5.52, 0.823, 6.14, 0.022, 0.006, tap);
   if (state.furniture)
     furnish(
       model,
@@ -1028,7 +1084,13 @@ function updateClosedDoors() {
   closedDoors = interactives
     .filter((spec) => (spec.doorway && (spec.exit || !isOpen(spec))) || (spec.obstacle && isOpen(spec)))
     .map((spec) => {
-      const [x0, z0, x1, z1] = spec.doorway || spec.obstacle;
+      // `obstacle` puede ser una función: recibe cómo quedará cada pieza (no por dónde va la
+      // animación) y devuelve el rectángulo que ocupa.
+      const [x0, z0, x1, z1] =
+        spec.doorway ||
+        (typeof spec.obstacle === 'function'
+          ? spec.obstacle((id) => isOpen(interactives.find((x) => x.id === id) || { id }))
+          : spec.obstacle);
       return new THREE.Box3(world(x0, 0, z0), world(x1, 2, z1));
     });
 }
@@ -1075,7 +1137,7 @@ const DOORS = [
   { id: 'door-bed1', hinge: [2.58, 3.77], width: 0.56, flip: true, open: -Math.PI / 2, startsOpen: true },
   { id: 'door-bed2', hinge: [2.8, 3.77], width: 0.71, open: Math.PI / 2, startsOpen: true },
   { id: 'door-kitchen', hinge: [5.07, 3.77], width: 0.68, open: Math.PI / 2, startsOpen: true },
-  { id: 'door-bath', hinge: [4.79, 4.72], width: 0.63, open: -1.25, startsOpen: true },
+  { id: 'door-bath', hinge: [4.79, 4.72], width: 0.63, open: -1.5, startsOpen: true },
   // `exit`: aunque se abra, no se puede salir andando del piso.
   { id: 'door-entry', hinge: [2.75, 7.3], width: 0.76, open: Math.PI / 2, dark: true, exit: true },
 ];
@@ -1139,7 +1201,7 @@ function addShutters() {
   const slats = new THREE.MeshStandardMaterial({ color: 0xe9e7e2, roughness: 0.7 });
   for (const [id, room, x0, x1, sill, head] of [
     ['shutter-bed1', 'bed1', 1.15, 1.9, 0, 2.1],
-    ['shutter-bed2', 'bed2', 3.2, 4.3, 0.88, 2.18],
+    ['shutter-bed2', 'bed2', 3.38, 4.38, 0.88, 2.18],
     ['shutter-kitchen', 'kitchen', 5.22, 5.98, 0.88, 2.18],
   ]) {
     const curtain = new THREE.Group(),
@@ -1307,7 +1369,6 @@ function addDetails() {
   addExterior();
   for (const [x, z] of [
     [2.57, 3.4],
-    [4.8, 3.4],
     [6.36, 3.4],
     [4.59, 6.9],
   ]) {
@@ -1316,17 +1377,26 @@ function addDetails() {
   }
   for (const [x, z] of [
     [0.01, 1.3],
-    [2.75, 1.2],
     [1.91, 5.2],
   ]) {
     box(x, 0.3, z, 0.024, 0.09, 0.15, mats.white);
     for (const zz of [z - 0.035, z + 0.035]) {
-      const outlet = cylinder(x - 0.014, 0.3, zz, 0.016, 0.008, mats.dark);
+      const outlet = cylinder(x + 0.014, 0.3, zz, 0.016, 0.008, mats.dark);
       outlet.rotation.z = Math.PI / 2;
     }
   }
-  // Aire acondicionado existente sobre la ventana del dormitorio 2 (foto del piso); posición aproximada.
-  if (inside) box(3.75, 2.44, 0.11, 0.8, 0.27, 0.2, mats.white);
+  // Dormitorio 2, según sus dos fotos: un enchufe doble abajo en la pared derecha, a unos 85 cm
+  // de la pared de la entrada, y otro en la pared de la ventana, en su extremo derecho (posiciones
+  // estimadas sobre las fotos). El interruptor no sale en ninguna: se supone junto al marco de la
+  // puerta, del lado de la manilla.
+  box(4.828, 0.3, 2.85, 0.024, 0.09, 0.15, mats.white);
+  for (const zz of [2.815, 2.885]) cylinder(4.814, 0.3, zz, 0.016, 0.008, mats.dark).rotation.z = Math.PI / 2;
+  box(4.67, 0.5, 0.012, 0.15, 0.09, 0.024, mats.white);
+  for (const xx of [4.635, 4.705]) cylinder(xx, 0.5, 0.026, 0.016, 0.008, mats.dark).rotation.x = Math.PI / 2;
+  box(3.64, 1.12, 3.6875, 0.08, 0.09, 0.025, mats.white);
+  box(3.64, 1.12, 3.673, 0.04, 0.05, 0.008, mats.cabinet);
+  // Aire acondicionado existente sobre la ventana del dormitorio 2 (foto del piso), centrado en ella.
+  if (inside) box(3.88, 2.44, 0.11, 0.8, 0.27, 0.2, mats.white);
   // Y otro en el dormitorio 1, arriba a la izquierda de la puerta del balcón (foto de la tasación).
   if (inside) box(0.72, 2.36, 0.11, 0.8, 0.27, 0.2, mats.white);
   // Kitchen splashback, extraction hood and a warm under-cabinet strip.
@@ -1593,6 +1663,9 @@ function addDaylight() {
   for (const [x, z, power, room] of [
     [1.3, 1.5, 4.8, 'bed1'],
     [3.79, 1.5, 3.8, 'bed2'],
+    // Rebote de las paredes del fondo del dormitorio 2: sin él, lo que mira hacia la entrada
+    // (el costado de un armario blanco) sale casi negro de día.
+    [3.5, 3.3, 1.6, 'bed2'],
     [5.45, 1.5, 2.6, 'kitchen'],
     [3.32, 5.45, 2.1, 'living'],
   ]) {
@@ -1606,7 +1679,7 @@ function addDaylight() {
   }
   for (const [x, y, z, tx, tz, power] of [
     [1.35, 1.6, -0.3, 1.35, 2.5, 9],
-    [3.75, 1.6, -0.3, 3.75, 2.5, 7],
+    [3.88, 1.6, -0.3, 3.88, 2.5, 7],
     [5.6, 1.6, -0.3, 5.6, 2.5, 5],
     [4.025, 1.55, 7.55, 4.025, 5.4, 0.9],
     [5.15, 1.5, 7.55, 5.15, 5.8, 0.7],
@@ -1906,7 +1979,7 @@ function enterWalk(id = 'living') {
     bed1: [2.28, 3.15, 0.55],
     bed2: [3.24, 3.2, -0.15],
     kitchen: [5.32, 3.2, 0],
-    bath: [5.42, 5.08, Math.PI],
+    bath: [5.0, 5.0, -2.75],
   };
   let [x, z, a] = starts[id] || starts.living;
   inside = true;
@@ -1924,7 +1997,8 @@ function enterWalk(id = 'living') {
   camera.position.copy(world(x, EYE_HEIGHT, z));
   yaw = a;
   walker.reset(camera.position.x, camera.position.z, a);
-  pitch = id === 'livingDecor' ? -0.12 : id === 'bed1' ? -0.3 : id === 'bed2' ? -0.22 : 0;
+  pitch =
+    id === 'livingDecor' ? -0.12 : id === 'bed1' ? -0.3 : id === 'bed2' ? -0.22 : id === 'bath' ? -0.45 : 0;
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
   $('walkMessage').textContent = '↑ ↓ avanzar / retroceder · ← → girar · arrastra para mirar';
   build();
@@ -1971,6 +2045,7 @@ const SEATS = [
   'sofa',
   'chair',
   'foldchair',
+  'workchair',
   'pouf',
   'floorchair',
   'bed',
@@ -1989,7 +2064,8 @@ const pieceOpen = (id) => {
 };
 const canSit = (hit) => {
   if (hit.root?.userData.seat.kind === 'bed') return !pieceOpen(hit.toggle);
-  if (['chair', 'foldchair'].includes(hit.id)) return Boolean(hit.root);
+  if (hit.id === 'workchair') return pieceOpen(hit.toggle); // metida bajo la mesa no hay sitio
+  if (['chair', 'foldchair', 'workchair'].includes(hit.id)) return Boolean(hit.root);
   return ['sofa', 'pouf', 'floorchair'].includes(hit.id);
 };
 const canLie = (hit) =>
@@ -2003,7 +2079,13 @@ function toggleLabel(id) {
         ? ['Abrir el arcón', 'Cerrar el arcón']
         : /-desk$/.test(id)
           ? ['Abrir mesa y silla', 'Recoger mesa y silla']
-          : ['Abrir', 'Cerrar'];
+          : /-drawers$/.test(id)
+            ? ['Abrir el cajón', 'Cerrar el cajón']
+            : /-lift$/.test(id)
+              ? ['Subir la mesa para trabajar de pie', 'Bajar la mesa']
+              : /-chair$/.test(id)
+                ? ['Sacar la silla', 'Meter la silla bajo la mesa']
+                : ['Abrir', 'Cerrar'];
   return words[on ? 1 : 0];
 }
 let cardToggle = null;
@@ -2022,11 +2104,8 @@ function takeSeat(lying) {
     const pillows = seat.pillows.map((p) => p.getWorldPosition(new THREE.Vector3())),
       head = pillows.sort((a, b) => a.distanceTo(at) - b.distanceTo(at))[0],
       centre = seatHit.root.getWorldPosition(new THREE.Vector3()),
-      dir = new THREE.Vector3(
-        centre.x - (pillows[0].x + pillows[1].x) / 2,
-        0,
-        centre.z - (pillows[0].z + pillows[1].z) / 2,
-      ).normalize();
+      mid = pillows.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(pillows.length),
+      dir = new THREE.Vector3(centre.x - mid.x, 0, centre.z - mid.z).normalize();
     // Tumbado: cabeza sobre la almohada, ojos por encima del nórdico. Sentado: espalda en el
     // cabecero, ojos 55 cm por encima de la almohada.
     eye = lying

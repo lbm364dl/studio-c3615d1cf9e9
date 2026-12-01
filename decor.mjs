@@ -409,8 +409,8 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     m.scale.set(w, h, d);
     return m;
   };
-  const contact = (x, z, w, d) => {
-    const o = add(new THREE.PlaneGeometry(w, d), mats.contact, x, 0.008, z, false);
+  const contact = (x, z, w, d, to = parent) => {
+    const o = add(new THREE.PlaneGeometry(w, d), mats.contact, x, 0.008, z, false, to);
     o.rotation.x = -Math.PI / 2;
     o.castShadow = false;
     delete o.userData.product;
@@ -1295,152 +1295,320 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     // sitio de la barra.
   }
 
-  // ── Dormitorio 2 (2,10 × 3,70 m en el modelo), con muebles reales de IKEA (16/11/2026) ──
-  // Datos del piso: ventana en la pared de la calle con el aire acondicionado encima, puerta
-  // junto a la pared izquierda (la hoja abre contra ella) y enchufe en la pared derecha.
-  //  · 'window' (elegida): cama atravesada pegada a la ventana, cabeza en la pared derecha.
-  //    Armario PAX de 200 con una hoja de espejo y mesa abatible NORBERG en la pared izquierda. Solo se entra a la cama por
-  //    un lado largo: a los pies quedan 13 cm, no se puede rodear.
-  //  · 'couple': la misma cama a lo largo, contra la pared derecha y con la cabeza bajo la
-  //    ventana. Pasillo de 68 cm y salida por los pies; armario de 150 y sin escritorio.
-  const couple = bed2Layout === 'couple';
+  // ── Dormitorio 2 (2,10 × 3,70 m en el modelo), con muebles reales de IKEA y Amazon ──
+  // Datos del piso, de sus dos fotos (anuncio y tasación): ventana de dos hojas batientes en la
+  // pared de la calle, algo a la derecha del centro, con el aire acondicionado encima; puerta
+  // junto a la pared izquierda (la hoja abre contra ella); un enchufe doble abajo en la pared
+  // derecha, a unos 85 cm de la pared de la entrada, y otro en la pared de la ventana, en su
+  // extremo derecho. Los dos enchufes están a la derecha: por eso la mesa va siempre a ese lado.
+  // La cama es siempre el canapé de 135 atravesado en la ventana, con la cabeza a la derecha.
+  // Tres distribuciones (BED2_LAYOUTS en app.js) con el mismo armario, mesa y silla:
+  //  · 'window': armario junto a la cama, con la repisa del móvil en su costado, y mesa en el
+  //    rincón de la entrada.
+  //  · 'swap': mesa junto a la cama (su extremo hace de mesilla y recibe más luz) y armario en el
+  //    rincón de la entrada, con la trasera en la pared derecha: se usa desde el paso de la puerta.
+  //  · 'turned': como 'swap', pero con el armario girado, de espaldas a la pared de la puerta. Es
+  //    la duda del comprador (27/11/2026) y no gana sitio: entre el colchón y esa pared hay
+  //    2,19 m y harían falta 2,43 (mesa 1,20 + 60 de paso ante el armario + 58 de fondo + 5); su
+  //    frente queda a 33 cm del final de la mesa.
+  // Descartadas por el comprador: mesa de cara a la ventana (no deja pasar a la cama) y mesa
+  // bajo la ventana con cama de 105 al fondo (no quiere una cama más estrecha).
+  // A la cama atravesada solo se entra por un lado largo: a los pies quedan 13 cm.
   Object.assign(mats, {
     blind: Object.assign(fabric('#e2dccd'), { side: THREE.DoubleSide }),
     alu: new THREE.MeshStandardMaterial({ color: '#c6c8ca', roughness: 0.4 }),
     mirrorTint: new THREE.MeshStandardMaterial({ color: '#d3e0e4', roughness: 0.15 }),
   });
+  // Dónde va cada pieza. `rot` gira la pieza sobre el suelo; `park` es adónde se aparta la silla
+  // cuando la mesa sube (en el sistema de la mesa: x hacia el fondo de la mesa, z a lo largo) y
+  // `shift`, cuánto se sienta uno desviado del centro de la mesa.
+  const plans = {
+      window: {
+        rack: { x: 4.54, z: 2.07 },
+        ledge: [4.545, 1.635, 0],
+        desk: { x: 4.48, z: 3.07, park: [-1.21, -0.5] },
+      },
+      swap: {
+        desk: { x: 4.48, z: 2.23, park: [-1.21, 0.22] },
+        rack: { x: 4.54, z: 3.305 },
+      },
+      turned: {
+        desk: { x: 4.48, z: 2.18, park: [-1.21, 0.22] },
+        rack: { x: 4.455, z: 3.4, rot: -Math.PI / 2 },
+      },
+    },
+    plan = plans[bed2Layout] || plans.window;
   // Canapé TJÅLLE de 135 × 190 (197 × 142 cm) con colchón VALEVÅG.
-  tjalle({
-    x: couple ? 4.13 : 3.855,
-    z: couple ? 1.045 : 0.77,
-    rot: couple ? Math.PI / 2 : 0,
-    L: 1.97,
-    W: 1.42,
-    id: 'bed2-canape',
-    bedTag: 'bed',
-    mattressTag: 'mattress',
-  });
-  if (couple) contact(4.13, 1.045, 1.6, 2.1);
-  else contact(3.855, 0.77, 2.1, 1.6);
-  if (couple) {
-    // Mesilla estrecha (30 × 35) en el lado del pasillo; pieza conceptual.
-    soft(3.25, 0.27, 0.26, 0.3, 0.5, 0.35, mats.oak, 0.012);
-  }
-  // Armario IKEA PAX con puertas correderas HASVIK, blanco: 66 de fondo (58 de casco más 7,5 de
-  // raíles) y 236 de alto. Dos cascos; dentro, baldas, dos barras y tres cajones KOMPLEMENT.
-  // Cada hoja lleva dos juntas horizontales y perfiles verticales de aluminio. `alongZ`: pegado
-  // a la pared derecha con el frente hacia la izquierda.
-  const wardrobe = (a0, a1) => {
-    tag('wardrobe');
-    const mid = (a0 + a1) / 2,
-      len = a1 - a0,
-      half = len / 2,
-      H = 2.364,
-      // (a lo largo de la pared, fondo medido desde el frente de las puertas)
-      piece = (along, depth, y, w, h, d, mat, solid = false, to = parent) =>
-        soft(4.18 + depth, y, along, d, h, w, mat, 0.003, solid, to);
-    piece(mid, 0.654, H / 2, len, H, 0.008, mats.ikeaWhite);
-    for (const a of [a0 + 0.009, mid - 0.009, mid + 0.009, a1 - 0.009])
-      piece(a, 0.365, H / 2, 0.018, H, 0.58, mats.ikeaWhite);
-    piece(mid, 0.365, H - 0.009, len, 0.018, 0.58, mats.ikeaWhite);
-    piece(mid, 0.365, 0.035, len, 0.07, 0.58, mats.ikeaWhite);
-    const clothes = [mats.moss, mats.cream, mats.dark, mats.ochre, mats.sofaGrey, mats.sage, mats.upholstery];
-    [-1, 1].forEach((sd, k) => {
-      const c = mid + (sd * half) / 2,
-        w = half - 0.04;
-      piece(c, 0.365, 2.0, w, 0.018, 0.56, mats.ikeaWhite);
-      piece(c, 0.365, 1.9, w, 0.022, 0.022, mats.alu);
-      const hang = k ? 0.8 : 1.2;
-      for (let i = 0, a = c - half / 2 + 0.1; a < c + half / 2 - 0.08; a += 0.085, i++)
-        piece(
-          a,
-          0.365,
-          1.88 - hang / 2 - (i % 3) * 0.03,
-          0.04,
-          hang - (i % 3) * 0.06,
-          0.4,
-          clothes[(i + k * 3) % clothes.length],
+  tjalle({ x: 3.855, z: 0.77, L: 1.97, W: 1.42, id: 'bed2-canape', bedTag: 'bed', mattressTag: 'mattress' });
+  contact(3.855, 0.77, 2.1, 1.6);
+  // Armario abierto a medida: estructura IKEA PAX blanca de 75 × 58 × 236 sin puertas, con
+  // interior KOMPLEMENT. De arriba abajo: balda alta para cajas; barra a 2 m, con las prendas
+  // largas (abrigos) a un lado y las cortas al otro; bajo las cortas, pilas de ropa doblada
+  // sobre una balda a 62 cm; debajo, hueco para pantalones doblados y un cajón. Baldas y barra
+  // se recolocan cada 3,2 cm. Se dibuja con la trasera en +x y el frente en −x, y luego se
+  // coloca (x, z = centro de su planta) y se gira. El cajón se abre.
+  const rack = ({ x, z, rot = 0 }) => {
+    const G = new THREE.Group();
+    G.position.set(x, 0, z);
+    G.rotation.y = rot;
+    parent.add(G);
+    tag('rack');
+    const D = 0.58,
+      W = 0.75,
+      H = 2.36,
+      front = -D / 2,
+      inner = W - 0.04,
+      clothes = [mats.moss, mats.cream, mats.dark, mats.ochre, mats.sofaGrey, mats.sage, mats.upholstery],
+      garment = (gz, hang, half, mat) => {
+        const shape = new THREE.Shape();
+        rod([0, 2.025, gz], [0, 1.96, gz], 0.003, mats.alu, G);
+        shape.moveTo(-0.035, 0);
+        shape.lineTo(0.035, 0);
+        shape.lineTo(half, -0.075);
+        shape.lineTo(half - 0.012, -0.3);
+        shape.lineTo(half, -hang);
+        shape.lineTo(-half, -hang);
+        shape.lineTo(-half + 0.012, -0.3);
+        shape.lineTo(-half, -0.075);
+        shape.closePath();
+        add(
+          new THREE.ExtrudeGeometry(shape, {
+            depth: 0.014,
+            bevelEnabled: true,
+            bevelSize: 0.008,
+            bevelThickness: 0.008,
+            bevelSegments: 3,
+          }),
+          mat,
+          0,
+          1.96,
+          gz - 0.007,
+          false,
+          G,
         );
-      if (k) {
-        piece(c, 0.365, 0.86, w, 0.018, 0.56, mats.ikeaWhite);
-        for (const y of [0.17, 0.4, 0.63]) piece(c, 0.1, y, w, 0.2, 0.018, mats.ikeaWhite);
-      } else {
-        piece(c, 0.365, 0.45, w, 0.018, 0.56, mats.ikeaWhite);
-        for (const [a, y] of [
-          [c - 0.2, 0.56],
-          [c + 0.15, 0.53],
-          [c - 0.1, 0.18],
-        ])
-          piece(a, 0.36, y, 0.34, y > 0.4 ? 0.2 : 0.22, 0.4, mats.oakFoil);
-      }
-    });
-    piece(mid, 0.33, H / 2, len, H, 0.66, mats.ikeaWhite, true).visible = false;
-    for (const y of [0.02, H - 0.02]) piece(mid, 0.035, y, len, 0.04, 0.07, mats.alu);
-    // Dos hojas correderas: la del lado de la cama es MEHAMN blanca; la del lado de la puerta,
-    // AULI de espejo (cuatro lunas con marco de aluminio), que es lo que más ensancha la vista.
-    [
-      [mid - half / 2 + 0.01, 0.05, 1, false],
-      [mid + half / 2 - 0.01, 0.02, -1, true],
-    ].forEach(([c, depth, dir, mirrored], k) => {
-      const leaf = new THREE.Group(),
-        w = half + 0.02;
-      parent.add(leaf);
-      piece(c, depth, H / 2, w - 0.03, H - 0.06, 0.022, mats.ikeaWhite, false, leaf);
-      for (const sd of [-1, 1])
-        piece(c + sd * (w / 2 - 0.008), depth, H / 2, 0.016, H - 0.06, 0.026, mats.alu, false, leaf);
-      if (mirrored) {
-        // Luna tintada siempre visible; el reflejo real solo se calcula con la cámara cerca.
-        const mw = w - 0.05,
-          mh = H - 0.1,
-          tint = add(
-            new THREE.PlaneGeometry(mw, mh),
-            mats.mirrorTint,
-            4.18 + depth - 0.0125,
-            H / 2,
-            c,
+      },
+      pile = (pz, y, n, w = 0.26) => {
+        for (let i = 0; i < n; i++)
+          soft(
+            -0.03,
+            y + 0.022 + i * 0.045,
+            pz,
+            0.36,
+            0.042,
+            w,
+            clothes[(i * 2 + n) % clothes.length],
+            0.016,
             false,
-            leaf,
-          ),
-          glass = new Reflector(new THREE.PlaneGeometry(mw, mh), {
-            textureWidth: 768,
-            textureHeight: 1024,
-            color: 0xdfe6e8,
-            clipBias: 0.003,
-            multisample: 0,
-          });
-        tint.rotation.y = -Math.PI / 2;
-        tint.castShadow = false;
-        glass.position.set(4.18 + depth - 0.014, H / 2, c);
-        glass.rotation.y = -Math.PI / 2;
-        glass.userData.nonSolid = true;
-        glass.visible = false;
-        leaf.add(glass);
-        tint.onBeforeRender = (renderer, scene, camera) => {
-          glass.visible = camera.position.distanceTo(tint.getWorldPosition(new THREE.Vector3())) < 4.2;
-        };
-        for (const y of [0.62, 1.18, 1.75])
-          piece(c, depth - 0.016, y, w - 0.03, 0.012, 0.004, mats.alu, false, leaf);
-      } else
-        for (const y of [0.8, 1.58])
-          piece(c, depth - 0.0125, y, w - 0.03, 0.004, 0.002, mats.seam, false, leaf);
-      register({
-        id: `bed2-wardrobe-${k}`,
-        exclusive: 'bed2-wardrobe',
-        kind: 'slide',
-        object: leaf,
-        axis: 'z',
-        distance: dir * (half - 0.04),
-      });
-    });
+            G,
+          );
+      };
+    for (const sd of [-1, 1])
+      soft(0, H / 2, sd * (W / 2 - 0.009), D, H, 0.018, mats.ikeaWhite, 0.003, false, G);
+    soft(D / 2 - 0.006, H / 2, 0, 0.006, H, inner, mats.ikeaWhite, 0.002, false, G);
+    soft(0, H - 0.009, 0, D, 0.018, inner, mats.ikeaWhite, 0.003, false, G);
+    soft(0, 0.035, 0, D, 0.07, inner, mats.ikeaWhite, 0.003, false, G);
+    for (const y of [2.12, 0.62, 0.3]) soft(0, y, 0, D - 0.02, 0.018, inner, mats.ikeaWhite, 0.003, false, G);
+    rod([0, 2.03, -inner / 2], [0, 2.03, inner / 2], 0.012, mats.alu, G);
+    // Largas a un lado, cortas al otro.
+    [1.28, 1.2, 1.3, 1.16].forEach((hang, i) => garment(-0.29 + i * 0.075, hang, 0.22, clothes[(i * 3) % 7]));
+    [0.72, 0.66, 0.7, 0.62, 0.68].forEach((hang, i) =>
+      garment(0.03 + i * 0.07, hang, 0.2 - (i % 2) * 0.012, clothes[(i * 2 + 1) % 7]),
+    );
+    pile(0.17, 0.629, 9, 0.3);
+    pile(-0.17, 0.309, 5, 0.3);
+    pile(0.17, 0.309, 4, 0.3);
+    soft(0, 2.21, -0.14, 0.4, 0.15, 0.34, mats.oakFoil, 0.008, false, G);
+    soft(0, 2.19, 0.2, 0.36, 0.11, 0.24, mats.cream, 0.03, false, G);
+    const drawer = new THREE.Group();
+    G.add(drawer);
+    soft(front + 0.009, 0.18, 0, 0.018, 0.2, inner - 0.006, mats.ikeaWhite, 0.004, false, drawer);
+    soft(0, 0.15, 0, D - 0.06, 0.13, inner - 0.05, mats.ikeaWhite, 0.004, false, drawer);
+    soft(-0.03, 0.235, -0.16, 0.38, 0.04, 0.26, mats.cream, 0.015, false, drawer);
+    soft(-0.03, 0.235, 0.16, 0.38, 0.04, 0.26, mats.sofaGrey, 0.015, false, drawer);
+    soft(0, H / 2, 0, D, H, W, mats.ikeaWhite, 0.01, true, G).visible = false;
+    contact(0, 0, D + 0.1, W + 0.1, G);
     tag(null);
+    register({ id: 'bed2-drawers', kind: 'slide', object: drawer, axis: 'x', distance: -0.36 });
   };
-  if (couple) wardrobe(2.2, 3.7);
-  else {
-    wardrobe(1.7, 3.7);
-    // Zona de trabajo replegable en la pared izquierda; recogida, el suelo libre pasa de 84 a
-    // 144 cm de ancho. La silla plegada queda entre la cama y la mesa.
-    foldingDesk({ id: 'bed2-desk', wallX: 2.74, zc: 2.35, foldedAt: [2.775, 1.69, false] });
-  }
+  // Repisa para el móvil junto a la almohada: estante para cuadros IKEA MOSSLANDA de 55 × 12, con
+  // el móvil encima, a la altura del colchón. Solo en 'window', atornillada al costado del
+  // armario que da a la cama (no a la pared); en las otras el móvil se deja en la mesa. Se dibuja
+  // a lo largo de x con el respaldo en +z y luego se gira.
+  const ledge = (x, z, rot) => {
+    const G = new THREE.Group();
+    G.position.set(x, 0, z);
+    G.rotation.y = rot;
+    parent.add(G);
+    tag('ledge');
+    soft(0, 0.85, 0, 0.55, 0.012, 0.12, mats.ikeaWhite, 0.003, false, G);
+    soft(0, 0.88, 0.054, 0.55, 0.07, 0.012, mats.ikeaWhite, 0.003, false, G);
+    soft(0, 0.865, -0.054, 0.55, 0.03, 0.012, mats.ikeaWhite, 0.003, false, G);
+    tag(null);
+    soft(0.08, 0.861, 0, 0.15, 0.008, 0.072, mats.dark, 0.003, false, G);
+  };
+  // Escritorio elevable eléctrico IKEA TROTTEN de 120 × 70: tablero efecto fresno y estructura
+  // blanca de dos columnas telescópicas sobre pies en T, con travesaño y mando. Altura de 71 a
+  // 118 cm: al pulsarlo sube para trabajar de pie o baja. Mesa y silla se dibujan en un sistema
+  // propio (el fondo de la mesa en +x, quien se sienta en −x, el largo en z) que luego se coloca
+  // (x, z = centro del tablero) y se gira: con rot = 0 se trabaja mirando a la pared derecha y
+  // con rot = π/2, mirando a la ventana. Al subir la mesa, la silla se aparta rodando a `park`.
+  const workDesk = ({ x, z, rot = 0, park, shift = 0 }) => {
+    const st = new THREE.Group(),
+      cos = Math.cos(rot),
+      sin = Math.sin(rot),
+      // Del sistema de la mesa a metros del plano.
+      toPlan = (lx, lz) => [x + lx * cos + lz * sin, z - lx * sin + lz * cos];
+    st.position.set(x, 0, z);
+    st.rotation.y = rot;
+    parent.add(st);
+    tag('workdesk');
+    const ash = new THREE.MeshStandardMaterial({ color: '#dcc6a2', roughness: 0.55 }),
+      desk = new THREE.Group(),
+      top = new THREE.Group(),
+      columns = [];
+    st.add(desk);
+    desk.add(top);
+    soft(0, -0.011, 0, 0.7, 0.022, 1.2, ash, 0.004, true, top);
+    soft(0, -0.045, 0, 0.06, 0.045, 0.98, mats.ikeaWhite, 0.004, false, top);
+    // Mando, bajo el canto delantero y pegado a un extremo para no rozar con los brazos de la silla.
+    soft(-0.32, -0.035, -0.5, 0.05, 0.022, 0.12, mats.dark, 0.006, false, top);
+    for (const sd of [-1, 1]) {
+      const lz = sd * 0.5;
+      soft(0, -0.035, lz, 0.56, 0.03, 0.05, mats.ikeaWhite, 0.004, false, top);
+      soft(0, 0.014, lz, 0.66, 0.028, 0.07, mats.ikeaWhite, 0.008, false, desk);
+      soft(0, 0.32, lz, 0.08, 0.6, 0.06, mats.ikeaWhite, 0.006, false, desk);
+      columns.push(soft(0, 0.5, lz, 0.065, 1, 0.045, mats.ikeaWhite, 0.004, false, desk));
+    }
+    contact(0, 0, 0.8, 1.3, st);
+    // Silla ergonómica SIHOO Doro C300, negra, hecha a partir de las fotos de su ficha de Amazon
+    // (medidas estimadas: la ficha no las da con fiabilidad). Asiento de malla en un aro negro;
+    // respaldo de malla curvo que abraza la espalda, con la pieza lumbar aparte y más adelantada,
+    // los dos sujetos a un espinazo en Y; reposacabezas curvo sobre un vástago; reposabrazos en T
+    // con la almohadilla ancha; columna y base de cinco radios cromadas. Mira al tablero.
+    tag('workchair');
+    const slot = new THREE.Group(),
+      g = new THREE.Group(),
+      weave = document.createElement('canvas');
+    weave.width = weave.height = 32;
+    const ctx = weave.getContext('2d');
+    ctx.fillStyle = '#1d1e21';
+    ctx.fillRect(0, 0, 32, 32);
+    ctx.fillStyle = '#5a5d63';
+    for (let i = 0; i < 32; i += 4) {
+      ctx.fillRect(i, 0, 1.4, 32);
+      ctx.fillRect(0, i, 32, 1.4);
+    }
+    const weaveMap = bakeTexture(weave);
+    weaveMap.wrapS = weaveMap.wrapT = THREE.RepeatWrapping;
+    weaveMap.repeat.set(5, 5);
+    const mesh = new THREE.MeshStandardMaterial({
+        color: '#a2a5ab',
+        map: weaveMap,
+        roughness: 0.85,
+        side: THREE.DoubleSide,
+      }),
+      black = new THREE.MeshStandardMaterial({ color: '#1a1b1d', roughness: 0.42 }),
+      chrome = new THREE.MeshStandardMaterial({ color: '#d4d7db', metalness: 0.95, roughness: 0.18 }),
+      // Paño curvo de ancho w y alto h, cóncavo hacia quien se sienta (−z), con su aro negro.
+      curved = (w, h, R, y, zf, to, rim = 0.02) => {
+        const phi = w / R,
+          arc = (r, hh, yy, mat) => {
+            const o = add(
+              new THREE.CylinderGeometry(r, r, hh, 20, 1, true, -phi / 2, phi),
+              mat,
+              0,
+              yy,
+              zf - R,
+              false,
+              to,
+            );
+            o.castShadow = true;
+            return o;
+          };
+        arc(R, h, y, mesh);
+        for (const sd of [-1, 1]) {
+          arc(R + 0.006, rim, y + (sd * h) / 2, black);
+          const bar = soft(0, y, 0, rim, h + rim, rim * 1.3, black, 0.008, false, to);
+          bar.position.set(sd * R * Math.sin(phi / 2), y, zf - R * (1 - Math.cos(phi / 2)));
+        }
+      };
+    st.add(slot);
+    slot.rotation.y = -Math.PI / 2;
+    slot.add(g);
+    g.userData.seat = { kind: 'chair' };
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2 + 0.3,
+        ex = Math.sin(a) * 0.33,
+        ez = Math.cos(a) * 0.33;
+      rod([0, 0.12, 0], [ex, 0.075, ez], 0.019, chrome, g);
+      cyl(ex, 0.032, ez, 0.032, 0.032, 0.05, black, false, g).rotation.z = Math.PI / 2;
+    }
+    cyl(0, 0.115, 0, 0.045, 0.05, 0.05, chrome, false, g);
+    cyl(0, 0.27, 0, 0.026, 0.032, 0.28, chrome, false, g);
+    soft(0, 0.42, 0.03, 0.2, 0.06, 0.32, black, 0.02, false, g);
+    // Asiento: aro grueso con el frente caído y la malla tensada dentro.
+    soft(0, 0.475, 0, 0.5, 0.04, 0.49, black, 0.02, false, g);
+    soft(0, 0.498, 0.005, 0.43, 0.01, 0.41, mesh, 0.004, false, g);
+    soft(0, 0.462, -0.235, 0.46, 0.04, 0.05, black, 0.02, false, g).rotation.x = -0.5;
+    const back = new THREE.Group();
+    back.position.set(0, 0.5, 0.27);
+    back.rotation.x = 0.13;
+    g.add(back);
+    // Espinazo en Y por detrás.
+    soft(0, 0.13, 0.05, 0.07, 0.36, 0.045, black, 0.015, false, back);
+    for (const sd of [-1, 1]) rod([0, 0.28, 0.05], [sd * 0.17, 0.48, 0.0], 0.017, black, back);
+    curved(0.47, 0.4, 0.42, 0.44, 0, back);
+    curved(0.4, 0.15, 0.3, 0.13, -0.05, back, 0.016);
+    soft(0, 0.68, 0.04, 0.028, 0.16, 0.02, black, 0.008, false, back);
+    curved(0.3, 0.13, 0.26, 0.78, 0.0, back, 0.016);
+    for (const sd of [-1, 1]) {
+      rod([sd * 0.24, 0.44, 0.07], [sd * 0.315, 0.46, 0.07], 0.017, black, g);
+      soft(sd * 0.315, 0.56, 0.07, 0.04, 0.22, 0.055, black, 0.014, false, g);
+      soft(sd * 0.315, 0.685, 0.01, 0.1, 0.03, 0.27, black, 0.014, false, g);
+    }
+    tag(null);
+    // Dónde está la silla: sacada (out = 1) o metida bajo la mesa (0), y con la mesa subida
+    // (up = 1) apartada en `park` para dejar sitio a quien trabaja de pie.
+    let out = 1,
+      up = 0;
+    const place = () => {
+      slot.position.set(-0.35 + (park[0] + 0.35) * up, 0, shift + (park[1] - shift) * up);
+      g.position.z = 0.35 * out * (1 - up);
+    };
+    register({
+      id: 'bed2-lift',
+      kind: 'custom',
+      object: desk,
+      apply: (v) => {
+        const h = 0.73 + 0.45 * v;
+        top.position.y = h;
+        for (const c of columns) {
+          c.scale.y = h - 0.33;
+          c.position.y = 0.3 + (h - 0.33) / 2;
+        }
+        up = v;
+        place();
+      },
+    });
+    register({
+      id: 'bed2-chair',
+      kind: 'custom',
+      object: g,
+      startsOpen: true,
+      // Sacada estorba al andar; el rectángulo depende de si la mesa está subida.
+      obstacle: (open) => {
+        const [cx, cz] = open('bed2-lift') ? toPlan(park[0], park[1]) : toPlan(-0.7, shift);
+        return [cx - 0.36, cz - 0.36, cx + 0.36, cz + 0.36];
+      },
+      apply: (v) => {
+        out = v;
+        place();
+      },
+    });
+  };
+  workDesk(plan.desk);
+  rack(plan.rack);
+  if (plan.ledge) ledge(...plan.ledge);
   // Sin estor: la ventana tiene persiana (app.js).
   // La encimera de la cocina se deja vacía: aún no hay nada elegido para ella.
   // Microondas LG MS2082H de 20 L (43,9 × 25,8 × 33,9 cm; color sin comprobar) en el hueco abierto bajo el
@@ -1506,12 +1674,11 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
       );
     tag(null);
   }
-  // Baño: alfombrilla, toalla doblada y jabón sobre el lavabo, y toallero en la pared libre.
+  // Baño: alfombrilla, jabón en el borde del lavabo y toallero con toalla en la pared libre.
   soft(5.05, 0.018, 5.6, 0.42, 0.025, 0.57, mats.rug, 0.012, false);
-  soft(5.5, 1.01, 5.66, 0.19, 0.1, 0.2, mats.cream, 0.035, false);
-  cyl(5.38, 0.99, 5.33, 0.025, 0.025, 0.12, mats.porcelain, false);
-  rod([5.38, 1.05, 5.33], [5.38, 1.09, 5.33], 0.004, mats.metal);
-  rod([5.38, 1.09, 5.33], [5.36, 1.09, 5.33], 0.004, mats.metal);
+  cyl(5.4, 1.01, 5.295, 0.025, 0.025, 0.12, mats.porcelain, false);
+  rod([5.4, 1.07, 5.295], [5.4, 1.11, 5.295], 0.004, mats.metal);
+  rod([5.4, 1.11, 5.295], [5.4, 1.11, 5.32], 0.004, mats.metal);
   rod([4.775, 1.25, 5.75], [4.775, 1.25, 6.15], 0.008, mats.metal);
   soft(4.79, 1.03, 5.95, 0.022, 0.41, 0.27, mats.cream, 0.01, false);
   return { style: 'lino, nogal y verde salvia', proposal: true };
