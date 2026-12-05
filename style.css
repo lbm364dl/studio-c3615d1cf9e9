@@ -68,6 +68,16 @@ header {
 header button {
   font-size: 12px;
 }
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.head-actions a {
+  font-size: 12px;
+  color: #263b36;
+  text-underline-offset: 4px;
+}
 main {
   display: grid;
   grid-template-columns: 340px 1fr;

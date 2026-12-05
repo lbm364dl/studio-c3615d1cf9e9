@@ -1,8 +1,11 @@
 import * as THREE from 'three';
-import { furnish, bakeTexture } from './decor.mjs?v=18ceff1c77fc'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
+import { furnish, bakeTexture } from './decor.mjs?v=168f7aa8d123'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
+// Techo: 2,445–2,485 medido en salón y dormitorios (02/12/2026); la cocina baja a 2,335.
+const CEIL = 2.46;
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { Walker } from './walking.mjs?v=9880ceebedd4';
 import { Reflector } from './vendor/Reflector.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 
 // ───────────────────────────── Estado y preferencias ─────────────────────────────
@@ -18,7 +21,7 @@ const defaults = {
   furniture: true,
   labels: true,
   livingLayout: 'daily',
-  bed1Layout: 'work',
+  bed1Layout: 'desk',
   measured: {},
 };
 let saved = {};
@@ -31,12 +34,12 @@ const state = { ...defaults, ...saved };
 const PRODUCTS = [
   {
     id: 'sofa',
-    name: 'Sofá cama Nalui Nest 3, gris claro',
-    seller: 'Nalui',
-    price: 569,
-    dims: '211 × 86 × 88 cm · abierto 140 de fondo · cama 128 × 190',
-    note: 'Envío gratis, a pie de calle.',
-    url: 'https://naluibrand.com/producto/sofa-cama-3-plazas-nalui-nest-3-gris-claro/',
+    name: 'Sofá cama SALTSJÖBADEN, 2 plazas, Vittangi beige claro',
+    seller: 'IKEA',
+    price: 699,
+    dims: '185 × 105 cm · asiento a 46 · cama 161 × 198',
+    note: 'Desde el borde del paso hacia la ventana; en el rincón queda la lámpara. Abierto como cama llega a la mesa: separarla unos centímetros. Entrega de sofás por 19,90 € hasta el 06/01/2027.',
+    url: 'https://www.ikea.com/es/es/p/saltsjobaden-sofa-cama-2-plazas-vittangi-beige-claro-blanco-s59621432/',
   },
   {
     id: 'table',
@@ -48,12 +51,69 @@ const PRODUCTS = [
   },
   {
     id: 'chair',
-    name: 'Silla VIHALS, verde',
+    name: 'Silla BERGMUND, efecto roble / Hallarp beige',
     seller: 'IKEA',
-    price: 35,
+    price: 85,
     qty: 2,
-    dims: '49 × 55 × 81 cm · asiento a 48',
-    url: 'https://www.ikea.com/es/es/p/vihals-silla-verde-tibbleby-verde-grisaceo-80592767/',
+    dims: '52 × 59 × 95 cm · asiento a 51 (52 × 41)',
+    note: 'Toda tapizada, con respaldo alto y apoyo lumbar: la más cómoda para sobremesas. Funda lavable.',
+    url: 'https://www.ikea.com/es/es/p/bergmund-silla-efecto-roble-hallarp-beige-s39388081/',
+  },
+  {
+    id: 'rug',
+    name: 'Alfombra LOHALS, yute natural, 160 × 230',
+    seller: 'IKEA',
+    price: 69.99,
+    dims: '160 × 230 cm · 100 % yute',
+    note: 'Entre el sofá y la mesa, con las patas delanteras del sofá encima. Base antideslizante STOPP FILT aparte.',
+    url: 'https://www.ikea.com/es/es/p/lohals-alfombra-natural-50277393/',
+  },
+  {
+    id: 'curtains',
+    name: 'Cortinas DYTÅG, lino, blanco, 145 × 300 (pareja)',
+    seller: 'IKEA',
+    price: 79.99,
+    dims: '2 paños de 145 × 300 cm · cinta de fruncir',
+    note: 'Desde el techo hasta el suelo, a los lados de la ventana: hay que cortarlas a unos 2,40.',
+    url: 'https://www.ikea.com/es/es/p/dytag-cortinas-pack-2-unidades-blanco-con-cinta-fruncir-20466719/',
+  },
+  {
+    id: 'mirror',
+    name: 'Espejo NISSEDAL, blanco, 65 × 150',
+    seller: 'IKEA',
+    price: 49.99,
+    dims: '65 × 150 cm',
+    note: 'En la pared de enfrente de la ventana, donde empieza el pasillo: refleja la ventana y lleva su luz al fondo del salón.',
+    url: 'https://www.ikea.com/es/es/p/nissedal-espejo-blanco-10320317/',
+  },
+  {
+    id: 'floorlamp',
+    name: 'Lámpara de pie LAUTERS, fresno / blanco',
+    seller: 'IKEA',
+    price: 59.99,
+    dims: 'De 119 a 151 cm · pantalla de 37 · pie de 62',
+    note: 'En el rincón entre el sofá y la ventana.',
+    url: 'https://www.ikea.com/es/es/p/lauters-lampara-pie-fresno-blanco-30405042/',
+  },
+  {
+    id: 'cushions',
+    name: 'Fundas de cojín DYTÅG, lino sin blanquear, 50 × 50',
+    seller: 'IKEA',
+    price: 14.99,
+    qty: 2,
+    dims: '50 × 50 cm · rellenos aparte',
+    note: 'Dos, del mismo tono que el sofá un poco más oscuro.',
+    url: 'https://www.ikea.com/es/es/p/dytag-funda-cojin-sin-blanquear-20625445/',
+  },
+  {
+    id: 'pendant',
+    name: 'Lámpara de techo NARRKOLV, ratán, Ø56',
+    seller: 'IKEA',
+    price: 49.99,
+    dims: 'Ø56 cm',
+    note: 'Opcional: sobre la mesa, si hay punto de luz. Da menos luz que el panel JETSTRÖM.',
+    url: 'https://www.ikea.com/es/es/p/narrkolv-lampara-techo-ratan-00594341/',
+    optional: true,
   },
   {
     id: 'pouf',
@@ -72,6 +132,26 @@ const PRODUCTS = [
     dims: '49 × 28 × 93 cm',
     note: 'Hay que fijarlo a la pared.',
     url: 'https://www.ikea.com/es/es/p/bissa-zapatero-2-compartimentos-efecto-roble-70530218/',
+  },
+  {
+    id: 'sofa3',
+    name: 'Sofá cama ÄLVDALEN de 3 plazas, Knisa beige grisáceo',
+    seller: 'IKEA',
+    price: 349,
+    dims: '194 × 82 × 81 cm · asiento a 42 · cama de 135 × 194 · abierto, 135 cm de fondo',
+    note: 'Alternativa al SALTSJÖBADEN: 23 cm menos de fondo, sin brazos, con arcón bajo el asiento. Abierto ocupa 135 cm, no 198. En las distribuciones «con el ÄLVDALEN» y «sofá exento».',
+    url: 'https://www.ikea.com/es/es/p/alvdalen-sofa-cama-3-plazas-knisa-beige-grisaceo-50530648/',
+    optional: true,
+  },
+  {
+    id: 'coatrack',
+    name: 'Perchero de pared HÖVOLM, roble, 6 pomos',
+    seller: 'IKEA',
+    price: 19.99,
+    dims: '57 × 5 × 5 cm',
+    note: 'Solo en «Tu idea: sofá exento»: en la pared de la tele, junto a la entrada, sin tapar el cuadro eléctrico.',
+    url: 'https://www.ikea.com/es/es/p/hovolm-perchero-con-6-pomos-roble-10500059/',
+    optional: true,
   },
   {
     id: 'tv',
@@ -116,43 +196,43 @@ const PRODUCTS = [
     note: 'Pegada detrás de la tele: luz indirecta en la pared.',
     url: 'https://www.ikea.com/es/es/p/ormanas-tira-iluminacion-led-inteligente-regulac-lumin-inalambr-color-espectro-blanco-40497395/',
   },
-  // Cocina: electrodomésticos de El Corte Inglés (fichas leídas el 16/11/2026).
+  // Cocina: electrodomésticos comprados el 04/12/2026 en Electro Madrid 2021 (Master Cadena),
+  // factura 10.704. Cambios y devoluciones hasta el 19/12/2026.
   {
     id: 'washer',
-    name: 'Lavadora Bosch WGE03400EP, 8 kg',
-    seller: 'El Corte Inglés',
-    price: 499,
-    dims: '59,8 × 84,8 × 58,8 cm · clase A · 72 dB al centrifugar',
-    note: 'En el hueco junto a la ventana. Solo 1 cm de margen de alto si la encimera está a 86 cm: medir.',
-    url: 'https://www.elcorteingles.es/electrodomesticos/A50964273-4242005476565-pr-lavadora-bosch-8-kg-1400-rpm-wge03400ep-blanco/',
+    name: 'Lavasecadora Haier HWD80B14939S8IB, 8/5 kg',
+    seller: 'Master Cadena (comprado)',
+    price: 540,
+    dims: '59,5 × 85 × 53 cm · 1400 rpm · clase A · 73 dB al centrifugar',
+    note: 'En el hueco junto a la ventana, ensanchado rebajando el antepecho a 62. Mide 85 y bajo la encimera hay 84: falta resolver la altura.',
+    url: 'https://www.haier-europe.com/es_ES/lavadoras-secadoras/31019588/hwd80b14939s8-ib',
   },
   {
     id: 'fridge',
-    name: 'Frigorífico combi Hisense RB390N4DWD',
-    seller: 'El Corte Inglés',
-    price: 549,
-    dims: '59,5 × 186 × 59 cm · 304 L · No Frost · clase D · 36 dB',
-    note: 'Al final de la encimera, junto a la puerta.',
-    url: 'https://www.elcorteingles.es/electrodomesticos/A47016872-6921727072672-pr-frigorifico-combi-hisense-no-frost-multi-air-flow-rb390n4dwd-blanco/',
+    name: 'Frigorífico combi Hyundai HCB18155NEI01, inox',
+    seller: 'Master Cadena (comprado)',
+    price: 390,
+    dims: '54,5 × 181 × 60 cm · 253 L · No Frost · clase E',
+    note: 'En la columna de la nevera (hueco de 56,5): 1 cm por lado y 7,5 libres encima.',
+    url: 'https://comprasmartphone.com/frigorificos/hyundai-hcb18155nei01-combi-181-cm',
   },
   {
     id: 'microwave',
-    name: 'Microondas LG MS2082H, 20 L',
-    seller: 'El Corte Inglés',
-    price: 75.65,
-    dims: '43,9 × 25,8 × 33,9 cm · 700 W',
-    note: 'En el hueco bajo el mueble alto de la ventana. Medir el hueco, sobre todo el fondo.',
-    url: 'https://www.elcorteingles.es/electrodomesticos/A200279870-8806096596043-pr-microondas-lg-20-litros-con-5-niveles-de-potencia-ms2082h/',
+    name: 'Microondas integrable Hisense BIM320G41X, 20 L',
+    seller: 'Master Cadena (comprado)',
+    price: 160,
+    dims: '59,5 × 38,8 × 34,4 cm con el marco · nicho mínimo 56 × 38 · 800 W, grill',
+    note: 'En el módulo abierto sobre el fregadero (56 × 44,5 × 32), con un listón encima. Fondo muy justo: llevar el enchufe al mueble de al lado.',
+    url: 'https://hisense.es/wp-content/uploads/2024/09/BIM320G41X-745350-3838782925153-Ficha.pdf',
   },
   {
     id: 'dishwasher',
-    name: 'Lavavajillas Fagor 4LVF-435AD, 45 cm',
-    seller: 'El Corte Inglés',
-    price: 355,
-    dims: '45 × 84,5 × 60 cm (81,5 sin tapa) · 10 servicios · clase C · 46 dB',
-    note: 'Sin colocar: depende de que el mueble junto al horno mida 45 cm.',
-    url: 'https://www.elcorteingles.es/electrodomesticos/A51162751-8435582503526-pr-lavavajillas-fagor-10-servicios-bandeja-para-cubiertos-45-cm-4lvf-435ad-blanco/',
-    optional: true,
+    name: 'Lavavajillas Whirlpool WSFO 3O23 PF X, 45 cm, inox',
+    seller: 'Master Cadena (comprado)',
+    price: 490,
+    dims: '45 × 85 × 59 cm (82 sin la tapa) · 10 servicios · libre instalación',
+    note: 'En lugar del mueble de 45 junto al horno, sin la tapa de arriba.',
+    url: 'https://www.mediamarkt.es/eu/product/_lavavajillas-libre-instalacin-wsfo-3o23-pf-x---94307925.html',
   },
   {
     id: 'floorchair',
@@ -204,12 +284,21 @@ PRODUCTS.push(
   },
   {
     id: 'workchair',
-    name: 'Silla ergonómica SIHOO Doro C300 Pro',
+    name: 'Silla ergonómica SIHOO Doro C300, blanco y gris',
     seller: 'Amazon',
-    price: 299.99,
-    dims: 'Malla · lumbar que acompaña a la espalda · fondo de asiento regulable · brazos 6D · reposacabezas',
-    note: 'La versión Pro: asiento más ancho y de fondo regulable, pensada para gente alta. Medidas sin comprobar: mirar que los brazos entren bajo la mesa. El anuncio visto es en blanco.',
-    url: 'https://www.amazon.es/dp/B0CW2KQQQF',
+    price: 379.99,
+    dims: 'Malla · lumbar dinámico · reposacabezas · brazos regulables · base de aluminio',
+    note: 'Precio de Amazon.es el 05/12/2026. En blanco, Amazon solo tiene la Doro C300; la C300 Pro V2 solo está en negro (559,99 €). Pendiente de que elijas entre las dos.',
+    url: 'https://www.amazon.es/dp/B0C3TNC785',
+  },
+  {
+    id: 'desklamp',
+    name: 'Flexo FORSÅ, blanco',
+    seller: 'IKEA',
+    price: 14.99,
+    dims: '35 cm de alto · pie de Ø15 · pantalla de Ø12',
+    note: 'En la esquina del fondo del escritorio. La luz general la da el plafón que ya hay en el techo.',
+    url: 'https://www.ikea.com/es/es/p/forsa-lampara-flexo-trabajo-blanco-30439117/',
   },
   {
     id: 'desk',
@@ -217,8 +306,9 @@ PRODUCTS.push(
     seller: 'IKEA',
     price: 35,
     dims: '74 × 60 cm abierta · recogida cuelga pegada a la pared',
-    note: 'Va atornillada: comprobar de qué es la pared.',
+    note: 'Solo en la distribución anterior. Va atornillada: comprobar de qué es la pared.',
     url: 'https://www.ikea.com/es/es/p/norberg-mesa-plegable-pared-blanco-30180504/',
+    optional: true,
   },
   {
     id: 'foldchair',
@@ -226,8 +316,9 @@ PRODUCTS.push(
     seller: 'IKEA',
     price: 29.99,
     dims: '43 × 49 × 78 cm · asiento a 48 · plegada 88 × 8 cm',
-    note: 'Asiento y respaldo acolchados.',
+    note: 'Solo en la distribución anterior. Asiento y respaldo acolchados.',
     url: 'https://www.ikea.com/es/es/p/frosvi-silla-plegable-blanco-knisa-gris-claro-20534332/',
+    optional: true,
   },
 );
 // Dormitorio 1 (con la cama de 160 × 200), también de IKEA.
@@ -238,7 +329,7 @@ PRODUCTS.push(
     seller: 'IKEA',
     price: 449,
     dims: '207 × 167 × 41 cm · arcón que abre desde los pies',
-    note: 'Con el cabecero, en 2,60 m de ancho deja 47 cm de paso a los pies.',
+    note: 'Con el cabecero, en 2,72 m de ancho deja 59 cm de paso a los pies.',
     url: 'https://www.ikea.com/es/es/p/tjalle-canape-tapizado-bomstad-blanco-70586861/',
   },
   {
@@ -251,17 +342,78 @@ PRODUCTS.push(
   },
   {
     id: 'nightstand',
-    name: 'Mesita de noche FÅGELFJÄLLET, hueso',
+    name: 'Mesita STORKLINTA, 2 cajones, efecto roble',
     seller: 'IKEA',
     price: 39.99,
-    dims: '42 × 41 × 56 cm',
-    url: 'https://www.ikea.com/es/es/p/fagelfjallet-mesita-noche-hueso-40627684/',
+    dims: '40 × 50 × 53 cm · tiradores integrados',
+    note: 'Alternativa a la cómoda en el lado del armario: guarda menos, pero deja 57 cm delante del armario.',
+    url: 'https://www.ikea.com/es/es/p/storklinta-comoda-2-cajones-efecto-roble-20631413/',
+    optional: true,
+  },
+  {
+    id: 'bedshelf',
+    name: 'Balda LACK 30 × 26, efecto roble tinte blanco (como mesilla)',
+    seller: 'IKEA',
+    price: 8.99,
+    qty: 2,
+    dims: '30 × 26 cm · a la altura del colchón',
+    note: 'Solo en la distribución anterior, con la mesa abatible.',
+    url: 'https://www.ikea.com/es/es/p/lack-estante-pared-efecto-roble-tinte-blanco-60431073/',
+    optional: true,
+  },
+  {
+    id: 'basket',
+    name: 'Cesta FLÅDIS, junco, Ø25',
+    seller: 'IKEA',
+    price: 11.99,
+    qty: 2,
+    dims: 'Ø25 × 32 cm',
+    note: 'Solo en la distribución anterior: una en el suelo bajo cada balda.',
+    url: 'https://www.ikea.com/es/es/p/fladis-cesta-junco-60322173/',
+    optional: true,
+  },
+  {
+    id: 'bed1desk',
+    name: 'Escritorio TONSTAD 75 × 60, chapa de roble',
+    seller: 'IKEA',
+    price: 159,
+    dims: '75 × 60 × 75 cm · cajón de 39 × 40 por dentro',
+    note: 'En la pared del cabecero, lado del balcón, pegado a la cama: escritorio fijo y mesilla a la vez. En el cajón cabe el portátil. Misma serie que la mesa del salón.',
+    url: 'https://www.ikea.com/es/es/p/tonstad-escritorio-chapa-roble-40538206/',
+  },
+  {
+    id: 'bed1chair',
+    name: 'Silla BERGMUND, efecto roble / Hallarp beige (la tercera)',
+    seller: 'IKEA',
+    price: 85,
+    dims: '52 × 59 × 95 cm · asiento a 51',
+    note: 'La del escritorio. Igual que las dos del salón: con invitados pasa a la mesa extendida.',
+    url: 'https://www.ikea.com/es/es/p/bergmund-silla-efecto-roble-hallarp-beige-s39388081/',
+  },
+  {
+    id: 'dresser',
+    name: 'Cómoda STORKLINTA, 3 cajones, efecto roble',
+    seller: 'IKEA',
+    price: 79,
+    dims: '70 × 50 × 75 cm · cajones de 61 × 40 por dentro · 117 l',
+    note: 'En el lado del armario, pegada a la cama: mesilla y cajones para ropa doblada, que el armario no tiene. Valoración regular en IKEA (3,4 de 5).',
+    url: 'https://www.ikea.com/es/es/p/storklinta-comoda-3-cajones-efecto-roble-70627531/',
+  },
+  {
+    id: 'walllamp',
+    name: 'Aplique MÅNALG, junco trenzado a mano',
+    seller: 'IKEA',
+    price: 29.99,
+    qty: 2,
+    dims: '35 × 18 × 29 cm · instalación fija · máx. 13 W',
+    note: 'En las dos salidas de cable que ya hay sobre el cabecero.',
+    url: 'https://www.ikea.com/es/es/p/manalg-aplique-instalacion-fija-junco-a-mano-60484698/',
   },
   {
     id: 'projector',
     name: 'Proyector Anker Nebula P1i, 1080p',
     seller: 'Amazon',
-    price: 289.99,
+    price: 325.99,
     dims: '18,3 × 20,4 × 22,8 cm · 380 lúmenes ANSI · altavoces 2 × 10 W',
     note: 'En la balda sobre el cabecero, centrado: imagen de unos 1,89 × 1,06 m (85") en la pared de los pies. Solo se ve bien a oscuras.',
     url: 'https://www.amazon.es/dp/B0FPFLL4WN',
@@ -292,12 +444,18 @@ const ROOM_OF = {
     'bed1-mattress',
     'headboard',
     'nightstand',
+    'bedshelf',
+    'basket',
+    'bed1desk',
+    'bed1chair',
+    'dresser',
+    'walllamp',
     'projector',
     'shelf',
     'desk',
     'foldchair',
   ],
-  'Dormitorio 2': ['bed', 'mattress', 'rack', 'workdesk', 'workchair'],
+  'Dormitorio 2': ['bed', 'mattress', 'rack', 'workdesk', 'workchair', 'desklamp'],
   Cocina: ['washer', 'fridge', 'microwave', 'dishwasher'],
 };
 for (const p of PRODUCTS)
@@ -326,22 +484,70 @@ const LAYOUTS = [
   },
   { id: 'guests', name: 'Comida con invitados', note: 'Mesa extendida a 120 junto al sofá: cinco personas.' },
   { id: 'bed', name: 'Noche', note: 'Arrastre abierto sin cojines de respaldo: cama de 128 × 190 cm.' },
+  {
+    id: 'alv',
+    name: 'Sofá en la pared, con el ÄLVDALEN',
+    note: 'La distribución de siempre con el sofá cama de 82 cm de fondo: 1,15 m de paso entre la mesa y el sofá, y la tele a 2,1 m de los ojos.',
+  },
+  {
+    id: 'alvinv',
+    name: 'Sofá en la pared, con invitados',
+    note: 'Mesa extendida a 120 junto al sofá: cinco personas. Detrás de las sillas quedan 57 cm para pasar (con el sofá de 105 quedaban 33).',
+  },
+  {
+    id: 'alvbed',
+    name: 'Sofá en la pared, de noche',
+    note: 'El ÄLVDALEN abierto (135 × 194): quedan 58 cm hasta la mesa, sin moverla.',
+  },
+  {
+    id: 'exentopaso',
+    name: 'Tu dibujo: paso entre sofá y mesa',
+    note: 'Con 70 cm de paso entre el sofá y la mesa, el sofá queda a 40 cm de la pared de la tele y los ojos a 70 cm de la pantalla. No sirve para ver la tele.',
+  },
+  {
+    id: 'exento',
+    name: 'Sofá exento, pegado a la mesa',
+    note: 'Sofá cama ÄLVDALEN (194 × 82) frente a la tele, con el respaldo contra la mesa, que va en la pared del baño. Se pasa por delante de la tele (1,10 m). Los ojos quedan a 1,4 m de la pantalla.',
+  },
+  {
+    id: 'exentobed',
+    name: 'Sofá exento, de noche',
+    note: 'El ÄLVDALEN abierto: cama de 135 × 194 hacia la tele. Quedan unos 55 cm de paso por delante.',
+  },
+  {
+    id: 'exentoinv',
+    name: 'Sofá exento, con invitados',
+    note: 'Cinco a la mesa: hay que girar el sofá hacia la mesa (hace de banco), extender la mesa a 120 y separarla 55 cm de la pared. Delante de la tele quedan 56 cm de paso.',
+  },
 ];
 if (!LAYOUTS.some((l) => l.id === state.livingLayout)) state.livingLayout = defaults.livingLayout;
 const BED1_LAYOUTS = [
   {
-    id: 'work',
-    name: 'Cama de 160 × 200',
-    note: 'Recomendada por tu estatura. Quedan 47 cm de paso a los pies.',
+    id: 'desk',
+    name: 'Escritorio y cómoda',
+    note: 'Escritorio fijo TONSTAD de 75 × 60 en el lado del balcón, pegado a la cama (hace de mesilla), con silla. En el lado del armario, una cómoda de 3 cajones de la misma altura. Quedan 27 cm entre la cómoda y las puertas del armario.',
   },
   {
-    id: 'queen',
-    name: 'Cama de 135 × 190',
-    note: 'Quedan 57 cm de paso y más pasillo, pero el colchón es corto para 1,85 m.',
+    id: 'desknight',
+    name: 'Escritorio y mesita',
+    note: 'Lo mismo, con la mesita STORKLINTA de 40 en vez de la cómoda: menos sitio para guardar, pero 57 cm libres delante del armario.',
+  },
+  {
+    id: 'sym',
+    name: 'Anterior: mesa abatible y baldas',
+    note: 'Mesa abatible NORBERG en la pared del cabecero y una balda LACK con cesta a cada lado.',
   },
 ];
 delete state.bed2Layout;
 if (!BED1_LAYOUTS.some((l) => l.id === state.bed1Layout)) state.bed1Layout = defaults.bed1Layout;
+// 05/12/2026: la distribución elegida pasa a ser la de una balda a cada lado; se aplica una vez
+// aunque el navegador tuviera guardada otra.
+// 05/12/2026: el dormitorio 1 pasa a escritorio fijo y cómoda; se aplica una vez aunque el
+// navegador tuviera guardada otra distribución.
+if (!state.bed1DeskChosen) {
+  state.bed1Layout = 'desk';
+  state.bed1DeskChosen = true;
+}
 if (!state.measured || typeof state.measured !== 'object') state.measured = {};
 function persist() {
   try {
@@ -349,7 +555,7 @@ function persist() {
   } catch {}
 }
 state.scale = Math.max(95, Math.min(110, Number(state.scale) || 100));
-state.walls = Math.max(0.15, Math.min(2.6, Number(state.walls) || 1.05));
+state.walls = Math.max(0.15, Math.min(CEIL, Number(state.walls) || 1.05));
 let mode = 'orbit',
   inside = false;
 const EYE_HEIGHT = 1.74,
@@ -437,46 +643,46 @@ const rooms = [
   {
     id: 'bed1',
     name: 'Dormitorio 1',
-    area: 9.62,
-    x: 1.3,
+    area: 10.05,
+    x: 1.36,
     z: 1.8,
-    info: '2,60 × 3,70 m en el modelo; el plano también dice 2,55 × 3,40 m. El armario empotrado suma unos 0,85 m². Fondo del balcón estimado.',
+    info: '2,72 × 3,695 m medidos entre rodapiés, techo a 2,445. El armario empotrado (1,65 × 0,52) suma 0,86 m². Balcón de 1,90 × 0,76.',
     photo: '03',
   },
   {
     id: 'bed2',
     name: 'Dormitorio 2',
-    area: 7.77,
-    x: 3.79,
+    area: 7.85,
+    x: 3.875,
     z: 1.8,
-    info: '2,10 × 3,70 m en el modelo. Fondo deducido de las estancias contiguas; la ventana da a la calle.',
+    info: '2,10 × 3,74 m medidos, techo a 2,485. Junto a la pared de la puerta hay un descuelgue que deja 2,17 m y sale 19 cm.',
     photo: '15',
   },
   {
     id: 'kitchen',
     name: 'Cocina',
-    area: 5.18,
-    x: 5.68,
+    area: 4.9,
+    x: 5.72,
     z: 1.8,
-    info: '1,40 × 3,70 m según plano. Muebles de ≈ 60 cm de fondo, quedan ≈ 80 cm de paso. Orden de los muebles deducido de la foto.',
+    info: '1,40 × 3,65 m medidos, techo a 2,335. Frente al fregadero, un murete de 18 cm deja 59 cm de paso; en la entrada hay 80.',
     photo: '00',
   },
   {
     id: 'living',
     name: 'Salón y paso',
-    area: 10.6218,
-    x: 3.25,
+    area: 10.67,
+    x: 3.0,
     z: 5.4,
-    info: 'Zona de estar de 2,70 × 3,40 m más el paso a cocina y baño. Ventana junto a la entrada según fotos; posición exacta estimada.',
+    info: '2,69 × 3,39 m medidos, techo a 2,465, más el paso de 0,91–0,93 a cocina y baño. Único enchufe: la toma de la tele.',
     photo: '01',
   },
   {
     id: 'bath',
     name: 'Baño',
-    area: 2.254,
-    x: 5.2,
-    z: 5.8,
-    info: '0,92 × 2,45 m en el modelo; el plano también da 2,40 m. Lavabo e inodoro en la pared de la izquierda según se entra y ducha al fondo, según las fotos. Ese ancho tan estrecho hay que comprobarlo.',
+    area: 2.24,
+    x: 4.93,
+    z: 5.9,
+    info: '0,96 × 2,33 m medidos de pared a pared. Un pilar de 14 × 27 cm entre el inodoro y la ducha; la puerta abre hacia el pasillo.',
     photo: '05',
   },
 ];
@@ -512,6 +718,14 @@ controls.dampingFactor = 0.09;
 controls.maxPolarAngle = Math.PI * 0.49;
 controls.minDistance = 0.3;
 controls.maxDistance = 32;
+// Luz ambiente de entorno (una habitación blanca genérica, prefiltrada): da el rebote suave que
+// tienen las fotos de interiores y reflejos discretos en tejidos y madera. Su intensidad sigue a la
+// luz del día en updateDaylight.
+{
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+}
 const hemi = new THREE.HemisphereLight(0xd9e9ff, 0x8e8273, 0.12);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff4df, 2.0);
@@ -643,7 +857,7 @@ function wall(x1, z1, x2, z2, openings = [], thickness = 0.14) {
   let len = Math.hypot(x2 - x1, z2 - z1),
     dx = (x2 - x1) / len,
     dz = (z2 - z1) / len,
-    H = inside ? 2.6 : state.walls;
+    H = inside ? CEIL : state.walls;
   function part(a, b, bottom, top, mat = mats.wall, th = thickness) {
     if (b <= a || top <= bottom) return;
     const m = box(
@@ -661,7 +875,7 @@ function wall(x1, z1, x2, z2, openings = [], thickness = 0.14) {
   for (const o of openings.sort((a, b) => a.a - b.a)) {
     part(cursor, o.a, 0, H);
     const sill = o.type === 'window' ? (o.sill ?? 0.88) : 0,
-      head = o.type === 'window' ? (o.head ?? 2.18) : 2.1;
+      head = o.type === 'window' ? (o.head ?? 2.18) : (o.head ?? 2.1);
     part(o.a, o.b, 0, Math.min(sill, H));
     part(o.a, o.b, head, H);
     if (o.type === 'window' && H > sill) {
@@ -732,82 +946,137 @@ function build() {
     linen: material('#e6d9c5'),
     metal: material('#888e88', { metalness: 0.8, roughness: 0.25 }),
   };
+  // El suelo real es un laminado de roble claro miel (fotos del 02/12/2026); la textura sola sale
+  // bastante más oscura en pantalla, así que se aclara.
+  mats.floor.color.setRGB(1.38, 1.3, 1.2);
   const s = state.scale / 100;
   model.scale.set(s, 1, s);
   model.position.set(-3.19 * s, 0, -3.62 * s);
-  floorRect(0, 0, 2.6, 3.7);
-  floorRect(2.74, 0, 2.1, 3.7);
-  floorRect(4.98, 0, 1.4, 3.7);
-  floorRect(0, 3.84, 1.7, 0.5);
-  floorRect(1.9, 3.84, 2.7, 3.4);
-  floorRect(4.6, 3.84, 1.78, 0.81);
-  floorRect(4.74, 4.79, 0.92, 2.45, mats.tile);
-  floorRect(0.8, -0.82, 1.1, 0.68, mats.tile);
+  // Geometría medida por el comprador el 02/12/2026, entre
+  // rodapiés. x = 0 es la pared izquierda del dormitorio 1 y z = 0 la fachada de los dormitorios.
+  // Los grosores de los tabiques salen de encajar las estancias (unos 10 cm); los de fachada son
+  // supuestos.
+  floorRect(0, 0, 2.72, 3.695);
+  floorRect(2.825, 0, 2.1, 3.74);
+  floorRect(5.02, 0, 1.4, 3.74);
+  floorRect(0, 3.695, 1.65, 0.52);
+  floorRect(1.655, 3.84, 2.69, 3.39);
+  floorRect(4.345, 3.84, 1.665, 0.93);
+  floorRect(4.45, 4.87, 0.96, 2.33);
+  floorRect(0.73, -0.9, 1.9, 0.76, mats.tile);
   wall(
     -0.12,
     -0.12,
-    6.5,
+    6.54,
     -0.12,
     [
-      { a: 1.27, b: 2.02, type: 'balcony' },
-      { a: 3.5, b: 4.5, type: 'window' },
-      { a: 5.34, b: 6.1, type: 'window' },
+      { a: 1.38, b: 2.22, type: 'balcony', head: 1.87 },
+      { a: 3.585, b: 4.54, type: 'window', sill: 0.895, head: 1.825 },
+      { a: 5.735, b: 6.365, type: 'window', sill: 0.92, head: 1.845 },
     ],
     0.24,
   );
-  wall(-0.12, 0, -0.12, 4.46, [], 0.24);
-  wall(6.5, 0, 6.5, 4.77, [], 0.24);
-  wall(2.67, 0, 2.67, 3.77);
-  wall(4.91, 0, 4.91, 3.77);
-  wall(0, 3.77, 6.38, 3.77, [
-    { a: 0, b: 1.7, type: 'wardrobe' },
-    { a: 2.02, b: 2.58, type: 'door' },
-    { a: 2.8, b: 3.51, type: 'door' },
-    { a: 5.07, b: 5.75, type: 'door' },
-  ]);
-  wall(0, 4.41, 1.77, 4.41);
-  wall(1.77, 3.84, 1.77, 4.41);
-  wall(1.83, 3.84, 1.83, 7.36);
-  wall(4.67, 4.72, 6.5, 4.72, [{ a: 0.12, b: 0.75, type: 'door' }]);
-  wall(4.67, 4.79, 4.67, 7.24);
-  wall(5.78, 4.79, 5.78, 7.36, [], 0.24);
+  wall(-0.12, 0, -0.12, 4.36, [], 0.24);
+  wall(6.54, 0, 6.54, 3.84, [], 0.24);
+  wall(2.7725, 0, 2.7725, 3.74, [], 0.105);
+  wall(4.9725, 0, 4.9725, 3.74, [], 0.095);
+  // Pared de las puertas: tramo del dormitorio 1 (con el armario empotrado) y tramo del resto.
   wall(
-    1.83,
-    7.36,
-    5.78,
-    7.36,
+    0,
+    3.7675,
+    2.72,
+    3.7675,
     [
-      { a: 1.97, b: 2.42, type: 'window', sill: 1.2, head: 1.9 },
-      { a: 0.92, b: 1.68, type: 'door' },
-      { a: 3.01, b: 3.64, type: 'window' },
+      { a: 0, b: 1.65, type: 'wardrobe' },
+      { a: 2.03, b: 2.665, type: 'door' },
+    ],
+    0.145,
+  );
+  wall(
+    2.72,
+    3.79,
+    6.54,
+    3.79,
+    [
+      { a: 0.175, b: 0.915, type: 'door' },
+      { a: 2.37, b: 3.1, type: 'door' },
+    ],
+    0.1,
+  );
+  // Fondo y costado del armario empotrado; el costado es además el saliente de 9,5 cm que la
+  // pared del salón hace antes de la puerta del dormitorio 1.
+  wall(-0.12, 4.285, 1.75, 4.285);
+  wall(1.7, 3.84, 1.7, 4.285, [], 0.1);
+  wall(1.585, 4.215, 1.585, 7.47);
+  // Baño: tabique con el salón, pared de la puerta (abre al pasillo), pared del lavabo y final
+  // del pasillo.
+  wall(4.3975, 4.77, 4.3975, 7.23, [], 0.105);
+  wall(4.345, 4.82, 6.15, 4.82, [{ a: 0.255, b: 0.895, type: 'door' }], 0.1);
+  wall(5.48, 4.87, 5.48, 7.47);
+  wall(6.08, 3.84, 6.08, 4.87);
+  wall(
+    1.515,
+    7.35,
+    5.55,
+    7.35,
+    [
+      { a: 0.855, b: 1.695, type: 'door' },
+      { a: 2.035, b: 2.66, type: 'window', sill: 0.875, head: 1.795 },
+      { a: 3.4, b: 3.825, type: 'window', sill: 1.49, head: 2.01 },
     ],
     0.24,
   );
+  {
+    const H = inside ? CEIL : state.walls,
+      full = (x0, z0, x1, z1, h = H) =>
+        h > 0.05 && box((x0 + x1) / 2, Math.min(h, H) / 2, (z0 + z1) / 2, x1 - x0, Math.min(h, H), z1 - z0);
+    // Cocina, pared de enfrente de la encimera: sale 18 cm a lo largo de 1,07. Los primeros 24 cm,
+    // viniendo de la puerta, son un machón hasta el techo que tapa el hueco desde la entrada; luego,
+    // hasta el pilar del rincón, murete de 84 con el contador del agua dentro y hueco de 83 × 150
+    // encima (fotos 02/12/2026). El pilar sale 27.
+    full(5.02, 0.26, 5.2, 1.09, 0.84);
+    full(5.02, 1.09, 5.2, 1.33);
+    full(5.02, 0, 5.29, 0.26);
+    // Antepecho bajo la ventana de la cocina: sale 9 cm y hace repisa a la altura del alféizar.
+    // Bajo la encimera se rebaja a 7 para que el hueco de la lavadora mida 62 (decisión del
+    // 05/12/2026; en la realidad se estrecha al fondo y hay que quitar más allí).
+    full(5.29, 0, 5.79, 0.09, 0.89);
+    full(5.79, 0, 6.42, 0.07, 0.84);
+    box(6.105, 0.865, 0.08, 0.63, 0.05, 0.02);
+    // Baño: pilar entre el inodoro y la ducha, 14 × 27 cm, hasta el techo.
+    full(5.27, 6.27, 5.41, 6.54);
+    if (inside) {
+      // Falso techo de la cocina (2,335) y descuelgue del dormitorio 2 junto a la puerta
+      // (queda a 2,17 y sale 19 cm).
+      box(5.72, (2.335 + CEIL) / 2, 1.87, 1.4, CEIL - 2.335, 3.74);
+      box(3.875, (2.17 + CEIL) / 2, 3.645, 2.1, CEIL - 2.17, 0.19);
+    }
+  }
   // Balcony rail, the built-in wardrobe and kitchen evidenced by the photographs.
-  box(1.35, 0.52, -0.83, 1.18, 1.04, 0.035, mats.green);
-  for (const x of [0.77, 1.93]) box(x, 0.52, -0.49, 0.035, 1.04, 0.68, mats.metal);
-  box(1.35, 1.06, -0.83, 1.22, 0.035, 0.045, mats.metal);
-  for (let x = 0.8; x < 1.95; x += 0.13) box(x, 0.52, -0.83, 0.016, 1, 0.016, mats.metal);
-  // Cocina existente, según las dos fotos (anuncio y tasación). Módulos medidos sobre la foto de
-  // la tasación tomando el horno como patrón de 60 cm; error estimado de ±5 cm por módulo.
-  // Desde la ventana (z = 0): hueco libre de 62 para la lavadora, mueble de fregadero de dos
-  // puertas (≈ 100 en total; el reparto 60 + 40 es lo que parece, sin medir), horno de 60 y
-  // cajonera de 60. La encimera acaba en z ≈ 2,89; hasta la pared de la puerta quedan ≈ 81 cm
-  // sin muebles: hueco de nevera de 60 y unos 20 cm más.
+  // Balcón medido el 05/12/2026: 1,90 × 0,76 y barandilla de ≈1 m. Se supone centrado en la puerta.
+  box(1.68, 0.5, -0.9, 1.86, 1.0, 0.035, mats.green);
+  for (const x of [0.75, 2.61]) box(x, 0.5, -0.52, 0.035, 1.0, 0.76, mats.metal);
+  box(1.68, 1.0, -0.9, 1.9, 0.035, 0.045, mats.metal);
+  for (let x = 0.79; x < 2.6; x += 0.13) box(x, 0.5, -0.9, 0.016, 0.96, 0.016, mats.metal);
+  // Cocina existente, medida el 02/12/2026. Desde el antepecho de la ventana (z = 0,09): hueco de
+  // lavadora de 60 (se estrecha a 58 al fondo), mueble de fregadero de 60, mueble de 45 (sitio del
+  // lavavajillas), horno de 59,5, cajonera de 60 y columna de la nevera (hueco de 56,5 entre dos
+  // tableros de 2); quedan 20 cm hasta la pared de la puerta. Muebles altos alineados con los
+  // bajos, a 61 cm de la encimera.
   {
     // Acabados de las fotos: frentes gris verdoso con marco (tipo shaker) y tirador de barra,
     // encimera de roble rústico y frente de azulejo grande imitación mármol.
     const kitchen = material('#a9aca3', { roughness: 0.5 }),
       recess = material('#9fa299', { roughness: 0.55 }),
       steel = material('#c9ccce', { metalness: 0.7, roughness: 0.3 }),
-      base = (z0, z1) => box(6.08, 0.44, (z0 + z1) / 2, 0.6, 0.76, z1 - z0 - 0.004, kitchen),
-      // Frente con panel rehundido; `x` es la cara vista (5,772 abajo, 6,022 en los muebles altos).
-      front = (z0, z1, y0, y1, x = 5.772) => {
+      base = (z0, z1) => box(6.12, 0.44, (z0 + z1) / 2, 0.6, 0.76, z1 - z0 - 0.004, kitchen),
+      // Frente con panel rehundido; `x` es la cara vista (5,812 abajo, 6,062 en los muebles altos).
+      front = (z0, z1, y0, y1, x = 5.812) => {
         box(x, (y0 + y1) / 2, (z0 + z1) / 2, 0.018, y1 - y0 - 0.006, z1 - z0 - 0.006, kitchen);
         if (y1 - y0 > 0.25)
           box(x - 0.0085, (y0 + y1) / 2, (z0 + z1) / 2, 0.003, y1 - y0 - 0.13, z1 - z0 - 0.13, recess);
       },
-      bar = (y, z, vertical, x = 5.745) => {
+      bar = (y, z, vertical, x = 5.785) => {
         box(x, y, z, 0.012, vertical ? 0.16 : 0.012, vertical ? 0.012 : 0.2, steel);
       };
     if (!mats.worktop) {
@@ -875,66 +1144,70 @@ function build() {
       marble.colorSpace = THREE.SRGBColorSpace;
       mats.marble = new THREE.MeshStandardMaterial({ map: marble, roughness: 0.25 });
     }
-    // Zócalo retranqueado bajo los muebles (no bajo el hueco de la lavadora).
-    box(6.1, 0.03, 1.755, 0.5, 0.06, 2.27, kitchen);
-    base(0.62, 1.62);
-    front(0.62, 1.22, 0.06, 0.82);
-    front(1.22, 1.62, 0.06, 0.82);
-    bar(0.6, 1.17, true);
-    bar(0.6, 1.27, true);
-    base(1.62, 2.22);
+    const Z = [0.09, 0.69, 1.29, 1.74, 2.335, 2.935],
+      oven = (Z[3] + Z[4]) / 2;
+    // Zócalo retranqueado bajo los muebles (no bajo los huecos de lavadora y lavavajillas).
+    box(6.14, 0.03, (Z[1] + Z[2]) / 2, 0.5, 0.06, Z[2] - Z[1], kitchen);
+    box(6.14, 0.03, (Z[3] + Z[5]) / 2, 0.5, 0.06, Z[5] - Z[3], kitchen);
+    base(Z[1], Z[2]);
+    front(Z[1], 0.99, 0.06, 0.82);
+    front(0.99, Z[2], 0.06, 0.82);
+    bar(0.6, 0.94, true);
+    bar(0.6, 1.04, true);
+    // El mueble de 45 junto al horno se quita: ahí va el lavavajillas (decor.mjs).
+    base(Z[3], Z[4]);
     // Horno: panel de mandos, puerta de cristal oscuro con tirador y rejilla inferior.
-    box(5.772, 0.75, 1.92, 0.018, 0.1, 0.594, mats.dark);
+    box(5.812, 0.75, oven, 0.018, 0.1, 0.589, mats.dark);
     for (const dz of [-0.2, -0.13, 0.13, 0.2])
-      cylinder(5.758, 0.75, 1.92 + dz, 0.018, 0.02, mats.metal).rotation.z = Math.PI / 2;
-    box(5.772, 0.42, 1.92, 0.018, 0.52, 0.594, mats.dark);
-    box(5.745, 0.66, 1.92, 0.014, 0.014, 0.48, mats.metal);
-    box(5.772, 0.11, 1.92, 0.018, 0.08, 0.594, mats.metal);
-    base(2.22, 2.82);
+      cylinder(5.798, 0.75, oven + dz, 0.018, 0.02, mats.metal).rotation.z = Math.PI / 2;
+    box(5.812, 0.42, oven, 0.018, 0.52, 0.589, mats.dark);
+    box(5.785, 0.66, oven, 0.014, 0.014, 0.48, mats.metal);
+    box(5.812, 0.11, oven, 0.018, 0.08, 0.589, mats.metal);
+    base(Z[4], Z[5]);
     [0.06, 0.25, 0.44, 0.63].forEach((y) => {
-      front(2.22, 2.82, y, y + 0.19);
-      bar(y + 0.13, 2.52, false);
+      front(Z[4], Z[5], y, y + 0.19);
+      bar(y + 0.13, (Z[4] + Z[5]) / 2, false);
     });
-    // Costado final: acaba bajo la encimera (si llegara a su cara de arriba, parpadearían).
-    box(6.08, 0.42, 2.855, 0.6, 0.84, 0.07, kitchen);
-    // Encimera de roble rústico de pared a pared de la ventana, fregadero de un seno con
-    // escurridor y grifo alto, y placa sobre el horno.
-    box(6.07, 0.86, 1.445, 0.63, 0.04, 2.89, mats.worktop);
-    box(6.05, 0.883, 0.95, 0.44, 0.006, 0.62, steel);
-    box(6.05, 0.887, 0.8, 0.34, 0.004, 0.27, material('#8e9296', { metalness: 0.6, roughness: 0.45 }));
-    for (let i = 0; i < 6; i++) box(6.05, 0.888, 1.03 + i * 0.04, 0.3, 0.004, 0.008, material('#aeb2b5'));
-    cylinder(6.27, 1.02, 0.97, 0.012, 0.28, steel);
-    box(6.19, 1.16, 0.97, 0.17, 0.02, 0.02, steel);
-    box(6.04, 0.883, 1.92, 0.51, 0.008, 0.58, mats.dark);
-    // Muebles altos (foto del anuncio), de la ventana hacia la puerta: uno corto con un hueco
-    // abierto debajo, uno de dos puertas, el de la campana y uno ancho. Anchos estimados.
+    // Columna de la nevera: dos tableros blancos hasta el mueble alto; el hueco mide 56,5.
+    for (const z of [2.945, 3.53]) box(6.12, 0.9425, z, 0.6, 1.885, 0.02, mats.white);
+    // Encimera de roble rústico desde el antepecho de la ventana, fregadero de un seno con
+    // escurridor (hacia el horno) y grifo alto, y placa sobre el horno.
+    box(6.11, 0.86, (Z[0] + Z[5]) / 2, 0.63, 0.04, Z[5] - Z[0], mats.worktop);
+    box(6.09, 0.883, 1.18, 0.44, 0.006, 0.62, steel);
+    box(6.09, 0.887, 1.03, 0.34, 0.004, 0.27, material('#8e9296', { metalness: 0.6, roughness: 0.45 }));
+    for (let i = 0; i < 6; i++) box(6.09, 0.888, 1.26 + i * 0.04, 0.3, 0.004, 0.008, material('#aeb2b5'));
+    cylinder(6.31, 1.02, 1.2, 0.012, 0.28, steel);
+    box(6.23, 1.16, 1.2, 0.17, 0.02, 0.02, steel);
+    box(6.08, 0.883, oven, 0.51, 0.008, 0.58, mats.dark);
+    // Muebles altos, de la ventana hacia la puerta: módulo abierto para el microondas (56 × 44,5
+    // × 32 por dentro, con enchufe), mueble de 45, el de la campana, el del calentador y el de
+    // encima de la nevera.
     if (inside || state.walls > 1.45) {
-      const wall = (z0, z1, y0, y1) =>
-        box(6.2, (y0 + y1) / 2, (z0 + z1) / 2, 0.34, y1 - y0, z1 - z0 - 0.004, kitchen);
-      wall(0.4, 1.0, 1.86, 2.2);
-      front(0.4, 1.0, 1.86, 2.2, 6.022);
-      bar(1.92, 0.7, false, 5.995);
-      // Hueco abierto bajo el primer mueble: costados y balda; candidato para el microondas.
-      for (const z of [0.409, 0.991]) box(6.2, 1.675, z, 0.34, 0.37, 0.018, kitchen);
-      box(6.2, 1.499, 0.7, 0.34, 0.018, 0.6, kitchen);
-      wall(1.0, 1.62, 1.49, 2.2);
-      front(1.0, 1.31, 1.49, 2.2, 6.022);
-      front(1.31, 1.62, 1.49, 2.2, 6.022);
-      bar(1.62, 1.27, true, 5.995);
-      bar(1.62, 1.35, true, 5.995);
-      wall(1.62, 2.22, 1.72, 2.2);
-      front(1.62, 2.22, 1.72, 2.2, 6.022);
-      wall(2.22, 2.89, 1.49, 2.2);
-      front(2.22, 2.89, 1.49, 2.2, 6.022);
-      bar(1.62, 2.28, true, 5.995);
+      const up = (z0, z1, y0, y1) =>
+        box(6.25, (y0 + y1) / 2, (z0 + z1) / 2, 0.34, y1 - y0, z1 - z0 - 0.004, kitchen);
+      for (const z of [Z[1] + 0.01, Z[2] - 0.01]) box(6.25, 1.845, z, 0.34, 0.71, 0.02, mats.white);
+      for (const y of [1.5, 1.965, 2.19]) box(6.25, y, 0.99, 0.34, 0.02, 0.56, mats.white);
+      box(6.408, 1.845, 0.99, 0.008, 0.71, 0.56, mats.white);
+      up(Z[2], Z[3], 1.49, 2.2);
+      front(Z[2], Z[3], 1.49, 2.2, 6.062);
+      bar(1.62, Z[3] - 0.06, true, 6.035);
+      up(Z[3], Z[4], 1.72, 2.2);
+      front(Z[3], Z[4], 1.72, 2.2, 6.062);
+      up(Z[4], Z[5], 1.49, 2.2);
+      front(Z[4], Z[5], 1.49, 2.2, 6.062);
+      bar(1.62, Z[4] + 0.06, true, 6.035);
+      box(6.12, 2.045, 3.2375, 0.6, 0.31, 0.605, kitchen);
+      front(2.935, 3.54, 1.9, 2.19, 5.812);
     }
   }
-  // Baño según las fotos de la tasación, visto desde la puerta: mueble de lavabo de madera con
-  // espejo redondo a la izquierda (pared este), inodoro a continuación en la misma pared y ducha
-  // al fondo con mampara. Posiciones a ojo; el ancho del baño (0,92 m) está sin medir.
-  box(5.18, 0.045, 6.84, 0.86, 0.09, 0.75, mats.white);
-  box(5.19, 1.0, 6.44, 0.84, 1.95, 0.025, mats.glass);
-  box(5.19, 1.99, 6.44, 0.86, 0.035, 0.035, mats.metal);
+  // Baño medido el 02/12/2026 (0,96 × 2,33 de pared a pared), visto desde la puerta: mueble de
+  // lavabo de 61 a 37 cm de la pared de la puerta, con espejo redondo, inodoro a continuación,
+  // pilar y ducha de 66 cm al fondo con mampara. Las piezas se dibujan en las coordenadas del
+  // modelo anterior y se corren al final a su sitio medido.
+  const bathFrom = model.children.length;
+  box(5.18, 0.045, 6.855, 0.94, 0.09, 0.66, mats.white);
+  box(5.18, 1.0, 6.525, 0.94, 1.95, 0.025, mats.glass);
+  box(5.18, 1.99, 6.525, 0.96, 0.035, 0.035, mats.metal);
   box(5.44, 0.5, 5.53, 0.4, 0.76, 0.57, mats.oak);
   // Encimera de cerámica con el seno hundido: cuatro bordes alrededor del hueco (26 × 34 cm) y
   // el fondo 6 cm más abajo. Grifo cromado en el borde de la pared, con el caño hacia el seno.
@@ -974,15 +1247,19 @@ function build() {
     new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
     mats.white,
   );
-  bowl.position.set(5.2, 0.4, 6.14);
+  bowl.position.set(5.2, 0.4, 6.045);
   bowl.scale.set(0.2, 0.3, 0.17);
   model.add(bowl);
-  box(5.36, 0.19, 6.14, 0.48, 0.38, 0.2, mats.white);
-  cylinder(5.2, 0.411, 6.14, 0.172, 0.022, mats.white).scale.x = 1.18;
-  cylinder(5.2, 0.431, 6.14, 0.166, 0.018, mats.white).scale.x = 1.18;
-  box(5.52, 0.6, 6.14, 0.2, 0.4, 0.37, mats.white);
-  box(5.515, 0.81, 6.14, 0.22, 0.02, 0.39, mats.white);
-  cylinder(5.52, 0.823, 6.14, 0.022, 0.006, tap);
+  box(5.36, 0.19, 6.045, 0.48, 0.38, 0.2, mats.white);
+  cylinder(5.2, 0.411, 6.045, 0.172, 0.022, mats.white).scale.x = 1.18;
+  cylinder(5.2, 0.431, 6.045, 0.166, 0.018, mats.white).scale.x = 1.18;
+  box(5.52, 0.6, 6.045, 0.2, 0.4, 0.37, mats.white);
+  box(5.515, 0.81, 6.045, 0.22, 0.02, 0.39, mats.white);
+  cylinder(5.52, 0.823, 6.045, 0.022, 0.006, tap);
+  for (const piece of model.children.slice(bathFrom)) {
+    piece.position.x -= 0.25;
+    piece.position.z += 0.015;
+  }
   if (state.furniture)
     furnish(model, mats, { living: state.livingLayout, bed1: state.bed1Layout }, registerInteractive);
   addDetails();
@@ -1008,9 +1285,10 @@ function build() {
   $('calibrate').disabled = inside;
   $('area').textContent = (BASE_AREA * s * s).toFixed(2);
   $('scaleValue').textContent = `${Number(state.scale).toFixed(1)}%`;
-  $('wallValue').textContent = state.walls >= 2.6 ? 'Altura completa' : `corte a ${state.walls.toFixed(2)} m`;
+  $('wallValue').textContent =
+    state.walls >= CEIL ? 'Altura completa' : `corte a ${state.walls.toFixed(2)} m`;
   $('viewStatus').textContent =
-    `${inside ? 'Primera persona · ojos 1,74 m' : mode === 'top' ? 'Planta' : 'Vista 3D'} · ${state.scale === 100 ? 'cotas del plano' : 'escala ajustada'}`;
+    `${inside ? 'Primera persona · ojos 1,74 m' : mode === 'top' ? 'Planta' : 'Vista 3D'} · ${state.scale === 100 ? 'medidas del piso' : 'escala ajustada'}`;
   updateRoomInfo();
   persist();
 }
@@ -1098,19 +1376,19 @@ function animateInteractives(dt) {
   if (moving) renderer.shadowMap.needsUpdate = true;
 }
 // Puertas de paso. `hinge` es la bisagra (x, z) en el plano; la hoja cerrada va hacia +x.
-// Sentido de apertura tomado del croquis y, en la entrada, de la foto (manilla del lado de
-// la ventana); ninguno está comprobado en el piso.
+// Posición, ancho y sentido de apertura medidos en el piso el 02/12/2026.
 const DOORS = [
   // `flip`: la hoja cerrada va hacia −x. La del dormitorio 1 abre contra la pared derecha (foto).
-  { id: 'door-bed1', hinge: [2.58, 3.77], width: 0.56, flip: true, open: -Math.PI / 2, startsOpen: true },
-  { id: 'door-bed2', hinge: [2.8, 3.77], width: 0.71, open: Math.PI / 2, startsOpen: true },
-  { id: 'door-kitchen', hinge: [5.07, 3.77], width: 0.68, open: Math.PI / 2, startsOpen: true },
-  { id: 'door-bath', hinge: [4.79, 4.72], width: 0.63, open: -1.5, startsOpen: true },
+  { id: 'door-bed1', hinge: [2.665, 3.7675], width: 0.6, flip: true, open: -Math.PI / 2, startsOpen: true },
+  { id: 'door-bed2', hinge: [2.895, 3.79], width: 0.7, open: Math.PI / 2, startsOpen: true },
+  { id: 'door-kitchen', hinge: [5.09, 3.79], width: 0.695, open: Math.PI / 2, startsOpen: true },
+  // La del baño abre hacia el pasillo, con las bisagras del lado del salón (medido).
+  { id: 'door-bath', hinge: [4.6, 4.82], width: 0.64, open: 1.5, startsOpen: true },
   // `exit`: aunque se abra, no se puede salir andando del piso.
-  { id: 'door-entry', hinge: [2.75, 7.3], width: 0.76, open: Math.PI / 2, dark: true, exit: true },
+  { id: 'door-entry', hinge: [2.37, 7.35], width: 0.84, open: Math.PI / 2, dark: true, exit: true },
 ];
 function addDoors() {
-  const h = Math.min(2.04, inside ? 2.6 : state.walls);
+  const h = Math.min(2.04, inside ? CEIL : state.walls);
   for (const door of DOORS) {
     const leaf = new THREE.Group(),
       w = door.width - 0.012,
@@ -1138,27 +1416,30 @@ function addDoors() {
   addShutters();
 }
 // Puerta del balcón del dormitorio 1 (foto de la tasación): una sola hoja acristalada abatible,
-// de unos 75 cm, con persiana. Posición en la pared, ancho y lado de las bisagras son
-// estimados: en la foto no se distinguen.
+// de unos 75 cm, con persiana. Posición en la pared y ancho son estimados. En la foto del
+// comprador (02/12/2026) la manilla y la cinta de la persiana están en el lado del cabecero y
+// las bisagras en el de la pared de enfrente: abre hacia el rincón de esa pared. Abierta solo a
+// 90° deja 30 cm entre su canto y la esquina de la cama, así que se dibuja abierta del todo
+// (unos 130°), recogida en ese rincón, que por eso tiene que quedar libre.
 function addBalconyDoor() {
-  const h = Math.min(2.08, inside ? 2.6 : state.walls);
+  const h = Math.min(1.87, inside ? CEIL : state.walls);
   if (h < 0.3) return;
   const quiet = (m) => ((m.userData.nonSolid = true), m),
     leaf = new THREE.Group(),
-    w = 0.73;
-  leaf.position.set(1.89, 0, -0.1);
+    w = 0.82;
+  leaf.position.set(2.09, 0, -0.1);
   model.add(leaf);
   quiet(box(-w / 2, h / 2, 0, w - 0.1, h - 0.12, 0.012, mats.glass, leaf));
   for (const x of [-0.03, -w + 0.03]) quiet(box(x, h / 2, 0, 0.06, h, 0.045, mats.white, leaf));
   quiet(box(-w / 2, 0.04, 0, w, 0.08, 0.045, mats.white, leaf));
-  if (h >= 2.08) quiet(box(-w / 2, h - 0.03, 0, w, 0.06, 0.045, mats.white, leaf));
+  if (h >= 1.87) quiet(box(-w / 2, h - 0.03, 0, w, 0.06, 0.045, mats.white, leaf));
   if (h > 1.1) quiet(box(-w + 0.05, 1.02, 0.04, 0.02, 0.13, 0.03, mats.metal, leaf));
   registerInteractive({
     id: 'door-balcony',
     kind: 'hinge',
     object: leaf,
-    open: 1.45,
-    doorway: [1.15, -0.24, 1.9, 0],
+    open: 2.3,
+    doorway: [1.26, -0.24, 2.1, 0],
   });
 }
 // Persianas enrollables existentes (fotos de la tasación) en la puerta del balcón y en las
@@ -1168,9 +1449,9 @@ function addShutters() {
   if (!inside) return;
   const slats = new THREE.MeshStandardMaterial({ color: 0xe9e7e2, roughness: 0.7 });
   for (const [id, room, x0, x1, sill, head] of [
-    ['shutter-bed1', 'bed1', 1.15, 1.9, 0, 2.1],
-    ['shutter-bed2', 'bed2', 3.38, 4.38, 0.88, 2.18],
-    ['shutter-kitchen', 'kitchen', 5.22, 5.98, 0.88, 2.18],
+    ['shutter-bed1', 'bed1', 1.26, 2.1, 0, 1.9],
+    ['shutter-bed2', 'bed2', 3.465, 4.42, 0.895, 1.855],
+    ['shutter-kitchen', 'kitchen', 5.615, 6.245, 0.92, 1.89],
   ]) {
     const curtain = new THREE.Group(),
       drop = box((x0 + x1) / 2, -(head - sill) / 2, 0, x1 - x0, head - sill, 0.012, slats, curtain),
@@ -1197,30 +1478,30 @@ function addShutters() {
 // con dos hojas correderas blancas y una franja de madera a media altura. Las hojas se abren al
 // pulsarlas (al abrir una se cierra la otra) y dejan ver balda, barra y ropa.
 function addBuiltInWardrobe() {
-  const cut = inside ? 2.6 : state.walls,
-    h = Math.min(2.08, cut),
+  const cut = inside ? CEIL : state.walls,
+    h = Math.min(2.0, cut),
     quiet = (m) => ((m.userData.nonSolid = true), m);
-  quiet(box(0.85, h / 2, 4.33, 1.68, h, 0.012, mats.white));
+  quiet(box(0.825, h / 2, 4.21, 1.65, h, 0.012, mats.white));
   if (cut > 1.9) {
-    quiet(box(0.85, 1.82, 4.09, 1.68, 0.02, 0.46, mats.white));
-    quiet(box(0.85, 1.72, 4.09, 1.6, 0.02, 0.02, mats.metal));
+    quiet(box(0.825, 1.64, 3.98, 1.65, 0.02, 0.46, mats.white));
+    quiet(box(0.825, 1.58, 3.98, 1.6, 0.02, 0.02, mats.metal));
   }
   const clothes = [mats.dark, mats.linen, mats.green, mats.oak, mats.cabinet, mats.tile];
   for (let i = 0, x = 0.12; x < 1.6; x += 0.085, i++) {
     const len = Math.min(1.0 - (i % 3) * 0.08, h - 0.2);
     if (len > 0.2)
-      quiet(box(x, Math.min(1.7, h) - len / 2, 4.09, 0.04, len, 0.4, clothes[i % clothes.length]));
+      quiet(box(x, Math.min(1.56, h) - len / 2, 3.98, 0.04, len, 0.4, clothes[i % clothes.length]));
   }
   // Nadie entra andando en el armario, esté abierto o cerrado.
-  box(0.85, 1, 3.85, 1.7, 2, 0.1, mats.white).visible = false;
+  box(0.825, 1, 3.76, 1.65, 2, 0.1, mats.white).visible = false;
   [
-    [0.43, 3.79, 1],
-    [1.27, 3.82, -1],
+    [0.4175, 3.705, 1],
+    [1.2325, 3.735, -1],
   ].forEach(([x, z, dir], k) => {
     const leaf = new THREE.Group();
     model.add(leaf);
-    quiet(box(x, h / 2 + 0.01, z, 0.86, h - 0.02, 0.022, mats.white, leaf));
-    if (h > 1.2) quiet(box(x, 1.08, z - 0.012, 0.86, 0.17, 0.004, mats.oak, leaf));
+    quiet(box(x, h / 2 + 0.01, z, 0.835, h - 0.02, 0.022, mats.white, leaf));
+    if (h > 1.2) quiet(box(x, 1.08, z - 0.012, 0.835, 0.17, 0.004, mats.oak, leaf));
     quiet(
       box(
         x + dir * 0.4,
@@ -1318,61 +1599,76 @@ function focusRoom() {
 function addDetails() {
   // The ceiling is visible only at eye level; plan views retain an open roof.
   const ceilingRects = [
-    [0, 0, 6.38, 3.84],
-    [0, 3.84, 1.7, 0.5],
-    [1.9, 3.84, 2.7, 3.4],
-    [4.6, 3.84, 1.78, 0.81],
-    [4.74, 4.79, 0.92, 2.45],
+    [0, 0, 6.42, 3.84],
+    [0, 3.84, 1.75, 0.445],
+    [1.655, 3.84, 2.69, 3.39],
+    [4.345, 3.84, 1.665, 0.93],
+    [4.45, 4.87, 0.96, 2.33],
   ];
-  if (inside) for (const [x, z, w, d] of ceilingRects) box(x + w / 2, 2.66, z + d / 2, w, 0.12, d, mats.wall);
+  if (inside)
+    for (const [x, z, w, d] of ceilingRects) box(x + w / 2, CEIL + 0.06, z + d / 2, w, 0.12, d, mats.wall);
   for (const [x, w] of [
-    [2.02, 0.56],
-    [2.8, 0.71],
-    [5.07, 0.68],
+    [2.03, 0.635],
+    [2.895, 0.74],
+    [5.09, 0.73],
   ])
-    floorRect(x, 3.7, w, 0.14);
-  floorRect(4.79, 4.65, 0.63, 0.14);
+    floorRect(x, 3.695, w, 0.145);
+  floorRect(4.6, 4.77, 0.64, 0.1);
   // Entrance position/width remain provisional: photo supports a roughly central door, not measured coordinates.
   addDoors();
   addExterior();
-  for (const [x, z] of [
-    [2.57, 3.4],
-    [6.36, 3.4],
-    [4.59, 6.9],
-  ]) {
-    box(x, 1.12, z, 0.025, 0.09, 0.08, mats.white);
-    box(x - 0.016, 1.12, z, 0.008, 0.05, 0.04, mats.cabinet);
-  }
-  for (const [x, z] of [
-    [0.01, 1.3],
-    [1.91, 5.2],
-  ]) {
-    box(x, 0.3, z, 0.024, 0.09, 0.15, mats.white);
-    for (const zz of [z - 0.035, z + 0.035]) {
-      const outlet = cylinder(x + 0.014, 0.3, zz, 0.016, 0.008, mats.dark);
-      outlet.rotation.z = Math.PI / 2;
+  // Mecanismos eléctricos medidos o vistos en las fotos del 02/12/2026. `face` es hacia dónde
+  // mira la placa: +x, −x, +z o −z.
+  const plate = (x, y, z, face, sockets) => {
+    const alongZ = face[1] === 'x',
+      sign = face[0] === '+' ? 1 : -1,
+      n = sockets || 1,
+      len = 0.075 * n + 0.01;
+    box(x, y, z, alongZ ? 0.024 : len, 0.09, alongZ ? len : 0.024, mats.white);
+    for (let i = 0; i < n; i++) {
+      const o = (i - (n - 1) / 2) * 0.075,
+        px = alongZ ? x + sign * 0.014 : x + o,
+        pz = alongZ ? z + o : z + sign * 0.014;
+      if (sockets) {
+        const outlet = cylinder(px, y, pz, 0.016, 0.008, mats.dark);
+        outlet.rotation[alongZ ? 'z' : 'x'] = Math.PI / 2;
+      } else box(px, y, pz, alongZ ? 0.008 : 0.04, 0.05, alongZ ? 0.04 : 0.008, mats.cabinet);
     }
+  };
+  // Dormitorio 1: cabecero en la pared izquierda, con dos columnas (enchufe doble abajo y enchufe
+  // con interruptor arriba) separadas 1,71 m; un enchufe doble enfrente y el interruptor junto a
+  // la puerta.
+  for (const z of [0.9, 2.76]) {
+    plate(0.012, 0.42, z, '+x', 2);
+    plate(0.012, 0.85, z, '+x', 2);
   }
-  // Dormitorio 2, según sus dos fotos: un enchufe doble abajo en la pared derecha, a unos 85 cm
-  // de la pared de la entrada, y otro en la pared de la ventana, en su extremo derecho (posiciones
-  // estimadas sobre las fotos). El interruptor no sale en ninguna: se supone junto al marco de la
-  // puerta, del lado de la manilla.
-  box(4.828, 0.3, 2.85, 0.024, 0.09, 0.15, mats.white);
-  for (const zz of [2.815, 2.885]) cylinder(4.814, 0.3, zz, 0.016, 0.008, mats.dark).rotation.z = Math.PI / 2;
-  box(4.67, 0.5, 0.012, 0.15, 0.09, 0.024, mats.white);
-  for (const xx of [4.635, 4.705]) cylinder(xx, 0.5, 0.026, 0.016, 0.008, mats.dark).rotation.x = Math.PI / 2;
-  box(3.64, 1.12, 3.6875, 0.08, 0.09, 0.025, mats.white);
-  box(3.64, 1.12, 3.673, 0.04, 0.05, 0.008, mats.cabinet);
-  // Aire acondicionado existente sobre la ventana del dormitorio 2 (foto del piso), centrado en ella.
-  if (inside) box(3.88, 2.44, 0.11, 0.8, 0.27, 0.2, mats.white);
-  // Y otro en el dormitorio 1, arriba a la izquierda de la puerta del balcón (foto de la tasación).
-  if (inside) box(0.72, 2.36, 0.11, 0.8, 0.27, 0.2, mats.white);
+  plate(2.708, 0.42, 0.96, '-x', 2);
+  plate(2.708, 1.1, 3.2, '-x');
+  // Dormitorio 2: enchufe doble en la pared derecha, de 70 a 88 cm de la pared de la puerta, y
+  // otro en la pared de la ventana, de 10 a 25 cm de la derecha. Interruptor junto al marco.
+  plate(4.913, 0.41, 2.95, '-x', 2);
+  plate(4.75, 0.42, 0.012, '+z', 2);
+  plate(3.78, 1.1, 3.728, '-z');
+  // Salón: toma de la tele (dos enchufes y antena) a 1,63 de la entrada y 1,07 de alto, que es el
+  // único punto con enchufes; interruptor entre la ventana y la puerta de entrada.
+  plate(1.667, 1.12, 5.49, '+x', 3);
+  plate(3.41, 1.1, 7.218, '-z');
+  // Baño: interruptor doble fuera, en el pasillo, y enchufe doble junto al espejo.
+  plate(5.44, 1.05, 4.758, '-z');
+  plate(5.398, 1.15, 5.06, '-x', 2);
+  // Cuadro eléctrico y telefonillo a la derecha de la puerta de entrada.
+  box(2.02, 1.5, 7.215, 0.34, 0.26, 0.03, mats.white);
+  box(1.76, 1.5, 7.21, 0.07, 0.2, 0.04, mats.white);
+  // Aire acondicionado sobre la ventana del dormitorio 2 y, en el dormitorio 1, sobre el tramo de
+  // pared a la izquierda de la puerta del balcón (fotos).
+  if (inside) box(3.94, 2.28, 0.11, 0.8, 0.27, 0.2, mats.white);
+  if (inside) box(0.55, 2.2, 0.11, 0.8, 0.27, 0.2, mats.white);
   // Kitchen splashback, extraction hood and a warm under-cabinet strip.
-  box(6.375, 1.18, 1.445, 0.012, 0.6, 2.89, mats.marble || mats.tile);
+  box(6.415, 1.185, 1.5125, 0.012, 0.61, 2.845, mats.marble || mats.tile);
   if (inside) {
-    box(6.13, 1.69, 1.92, 0.48, 0.06, 0.6, mats.metal);
+    box(6.17, 1.69, 2.0375, 0.48, 0.06, 0.59, mats.metal);
     // Dos enchufes en el frente de azulejo, entre el fregadero y la placa (foto).
-    box(6.366, 1.12, 1.4, 0.012, 0.085, 0.16, mats.white);
+    box(6.406, 1.12, 1.52, 0.012, 0.085, 0.16, mats.white);
     const stripMat = new THREE.MeshStandardMaterial({
       color: 0xffecd2,
       emissive: 0xffdab2,
@@ -1380,13 +1676,13 @@ function addDetails() {
     });
     mats.strip = stripMat;
     // La tira bajo los muebles altos alumbra de verdad la encimera (dos puntos de luz).
-    stripLights = [1.0, 2.3].map((z) => {
+    stripLights = [1.5, 2.5].map((z) => {
       const l = new THREE.PointLight(0xfff4e6, 0, 1.9, 2);
-      l.position.set(6.2, 1.4, z);
+      l.position.set(6.24, 1.4, z);
       model.add(l);
       return l;
     });
-    box(6.34, 1.47, 1.755, 0.03, 0.012, 2.27, stripMat);
+    box(6.38, 1.47, 2.11, 0.03, 0.012, 1.62, stripMat);
   }
   // Flush ceiling luminaires, using warm local illumination rather than an open roof.
   if (inside) {
@@ -1395,22 +1691,23 @@ function addDetails() {
     for (const [x, z, power, id, fillAt] of [
       // Potencia proporcionada a la superficie de cada estancia: la misma lámpara deslumbra en
       // la cocina (5 m², paredes blancas a 70 cm) y se queda corta en un dormitorio.
-      [1.3, 1.85, 12, 'lamp-bed1', [2.05, 1.5, 3.1]],
-      [3.79, 1.85, 10, 'lamp-bed2', [3.25, 1.5, 3.1]],
-      [5.38, 1.85, 6.5, 'lamp-kitchen'],
-      [5.2, 5.8, 4.5, 'lamp-bath'],
-      [4.9, 4.2, 5, 'lamp-hall'],
+      [1.36, 1.85, 12, 'lamp-bed1', [2.15, 1.5, 3.1]],
+      [3.875, 1.87, 10, 'lamp-bed2', [3.3, 1.5, 3.1]],
+      [5.42, 1.87, 6.5, 'lamp-kitchen'],
+      [4.93, 5.9, 4.5, 'lamp-bath'],
+      [5.2, 4.3, 5, 'lamp-hall'],
     ]) {
+      const top = id === 'lamp-kitchen' ? 2.335 : CEIL;
       const glow = new THREE.MeshStandardMaterial({
           color: 0xfff6e8,
           emissive: 0xffe6c4,
           emissiveIntensity: 0,
         }),
-        rim = cylinder(x, 2.565, z, 0.13, 0.035, mats.white),
-        disc = cylinder(x, 2.54, z, 0.11, 0.012, glow),
+        rim = cylinder(x, top - 0.035, z, 0.13, 0.035, mats.white),
+        disc = cylinder(x, top - 0.06, z, 0.11, 0.012, glow),
         // Punto de luz con sombras justo bajo el techo: las paredes y las puertas cerradas la
         // cortan, así que solo sale de la estancia por los huecos abiertos. Apagada no se calcula.
-        light = roomLamp(0xffedda, x, 2.45, z),
+        light = roomLamp(0xffedda, x, top - 0.15, z),
         // En las estancias grandes, una segunda luz más débil desde otro punto, también con
         // sombras: hace de luz rebotada en las paredes, para que la sombra de un mueble no quede
         // negra, y tampoco atraviesa tabiques.
@@ -1444,10 +1741,10 @@ function addDetails() {
     // Salón: panel LED de techo IKEA JETSTRÖM de 60 × 60 cm (4600 lm, 38 W, de 2200 a 4000 K,
     // regulable), en el punto de luz del centro. Al pulsarlo se enciende o se apaga; la
     // intensidad y el tono se eligen en «Luces de la casa».
-    const frame = box(3.25, 2.5725, 5.5, 0.6, 0.055, 0.6, mats.white),
+    const frame = box(3.0, CEIL - 0.0275, 5.5, 0.6, 0.055, 0.6, mats.white),
       faceMat = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, emissive: 0xfff0dc, emissiveIntensity: 0 }),
-      face = box(3.25, 2.543, 5.5, 0.56, 0.006, 0.56, faceMat),
-      panelLight = roomLamp(0xfff0dc, 3.25, 2.45, 5.5),
+      face = box(3.0, CEIL - 0.057, 5.5, 0.56, 0.006, 0.56, faceMat),
+      panelLight = roomLamp(0xfff0dc, 3.0, CEIL - 0.15, 5.5),
       panelFill = LOW_POWER ? new THREE.PointLight(0xfff0dc, 0, 0.01) : roomLamp(0xfff0dc, 3.7, 1.5, 4.5),
       panelLow = floorGlow(3.25, 5.5);
     frame.userData.product = face.userData.product = 'ceilinglight';
@@ -1629,13 +1926,13 @@ function addDaylight() {
   if (!inside) return;
   // Approximate diffuse bounces from the larger street openings, locally per room.
   for (const [x, z, power, room] of [
-    [1.3, 1.5, 4.8, 'bed1'],
-    [3.79, 1.5, 3.8, 'bed2'],
+    [1.36, 1.5, 4.8, 'bed1'],
+    [3.875, 1.5, 3.8, 'bed2'],
     // Rebote de las paredes del fondo del dormitorio 2: sin él, lo que mira hacia la entrada
     // (el costado de un armario blanco) sale casi negro de día.
-    [3.5, 3.3, 1.6, 'bed2'],
-    [5.45, 1.5, 2.6, 'kitchen'],
-    [3.32, 5.45, 2.1, 'living'],
+    [3.6, 3.3, 1.6, 'bed2'],
+    [5.5, 1.5, 2.6, 'kitchen'],
+    [3.0, 5.45, 2.4, 'living'],
   ]) {
     const l = new THREE.PointLight(z > 4 ? 0xffefd9 : 0xf1f3f4, power, 4.4, 2);
     l.position.set(x, 1.7, z);
@@ -1646,11 +1943,11 @@ function addDaylight() {
     skyLights.push(l);
   }
   for (const [x, y, z, tx, tz, power] of [
-    [1.35, 1.6, -0.3, 1.35, 2.5, 9],
-    [3.88, 1.6, -0.3, 3.88, 2.5, 7],
-    [5.6, 1.6, -0.3, 5.6, 2.5, 5],
-    [4.025, 1.55, 7.55, 4.025, 5.4, 0.9],
-    [5.15, 1.5, 7.55, 5.15, 5.8, 0.7],
+    [1.68, 1.3, -0.3, 1.68, 2.5, 9],
+    [3.94, 1.5, -0.3, 3.94, 2.5, 7],
+    [5.93, 1.5, -0.3, 5.6, 2.5, 5],
+    [3.86, 1.4, 7.55, 3.3, 5.4, 1.6],
+    [5.13, 1.75, 7.55, 4.93, 5.8, 0.7],
   ]) {
     if (LOW_POWER && power < 1) continue;
     const l = new THREE.SpotLight(0xe6edf5, power, 9, Math.PI * 0.39, 1, 2);
@@ -1675,7 +1972,7 @@ function solarState() {
   const offset = Number(offsetString.match(/GMT([+-]\d+)/)?.[1] || 0);
   const d = new Date(`${daylight.date}T00:00:00Z`);
   d.setUTCMinutes(Math.round((h - offset) * 60));
-  const p = SunCalc.getPosition(d, 40.3833757, -3.7321306);
+  const p = SunCalc.getPosition(d, 40.4168, -3.7038);
   return {
     elevation: p.altitude,
     azimuth: ((p.azimuth * 180) / Math.PI + 180 + 360) % 360,
@@ -1737,6 +2034,7 @@ function updateDaylight() {
   );
   hemi.intensity = inside ? 0.025 + 0.4 * sky + Math.min(0.1, 0.035 * lampsOn) : 2.2;
   fill.intensity = inside ? 0 : 0.45;
+  scene.environmentIntensity = inside ? 0.04 + 0.16 * sky + Math.min(0.08, 0.03 * lampsOn) : 0.3;
   scene.background.set(inside ? (sky > 0.3 ? '#aebfcb' : '#293541') : '#e9ece4');
   // Claridad difusa de cada estancia: baja con su cortina o estor corridos. El salón apenas
   // tiene ventana y la recibe de los dormitorios y la cocina a través de sus puertas, así que
@@ -1941,13 +2239,13 @@ function enterWalk(id = 'living') {
   document.body.classList.remove('seated');
   $('standUp').hidden = true;
   const starts = {
-    livingDecor: [2.95, 6.9, -0.28],
-    living: [2.95, 6.9, 0],
-    livingWindow: [2.94, 4.4, Math.PI],
-    bed1: [2.28, 3.15, 0.55],
-    bed2: [3.24, 3.2, -0.15],
-    kitchen: [5.32, 3.2, 0],
-    bath: [5.0, 5.0, -2.75],
+    livingDecor: [2.7, 6.9, -0.28],
+    living: [2.7, 6.9, 0],
+    livingWindow: [2.7, 4.4, Math.PI],
+    bed1: [2.35, 3.1, 0.55],
+    bed2: [3.27, 3.25, -0.15],
+    kitchen: [5.42, 3.2, 0],
+    bath: [4.78, 5.15, -2.75],
   };
   let [x, z, a] = starts[id] || starts.living;
   inside = true;
@@ -1984,11 +2282,11 @@ function canStand(x, z) {
 function unstickWalker() {
   if (canStand(walker.x, walker.z)) return;
   const safe = [
-    [3.15, 7.0],
-    [3.25, 4.2],
-    [2.28, 3.15],
-    [3.78, 3.18],
-    [5.32, 3.2],
+    [2.9, 7.0],
+    [3.0, 4.2],
+    [2.35, 3.1],
+    [3.85, 3.2],
+    [5.42, 3.2],
   ].map(([x, z]) => world(x, EYE_HEIGHT, z));
   safe.sort(
     (a, b) => Math.hypot(a.x - walker.x, a.z - walker.z) - Math.hypot(b.x - walker.x, b.z - walker.z),
@@ -2350,9 +2648,9 @@ function roomAt(wx, wz) {
   const k = state.scale / 100,
     x = wx / k + 3.19,
     z = wz / k + 3.62;
-  if (z < -0.06 && x < 2.1) return 'balcony';
-  if (z < 3.77) return x < 2.67 ? 'bed1' : x < 4.91 ? 'bed2' : 'kitchen';
-  return x > 4.67 && z > 4.72 ? 'bath' : 'living';
+  if (z < -0.06 && x < 2.7) return 'balcony';
+  if (z < 3.77) return x < 2.77 ? 'bed1' : x < 4.97 ? 'bed2' : 'kitchen';
+  return x > 4.4 && z > 4.82 ? 'bath' : 'living';
 }
 let menuRoom = null;
 function showRoomMenu() {
