@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { furnish, bakeTexture } from './decor.mjs?v=168f7aa8d123'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
+import { furnish, bakeTexture } from './decor.mjs?v=620c2ea7b99c'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
 // Techo: 2,445–2,485 medido en salón y dormitorios (02/12/2026); la cocina baja a 2,335.
 const CEIL = 2.46;
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
@@ -400,6 +400,16 @@ PRODUCTS.push(
     url: 'https://www.ikea.com/es/es/p/storklinta-comoda-3-cajones-efecto-roble-70627531/',
   },
   {
+    id: 'wardrobedrawers',
+    name: 'Cajonera GODISHUS de 3 cajones, blanca (dentro del armario)',
+    seller: 'IKEA',
+    price: 49,
+    dims: '60 × 40 × 60 cm · cajones de 53 × 34 por dentro',
+    note: 'Solo en «Escritorio, mesita y cajonera en el armario». Dentro del armario empotrado, bajo la ropa colgada. Antes de comprarla, medir el fondo útil del armario con la puerta cerrada: hacen falta 41 cm.',
+    url: 'https://www.ikea.com/es/es/p/godishus-comoda-3-cajones-blanco-80598095/',
+    optional: true,
+  },
+  {
     id: 'walllamp',
     name: 'Aplique MÅNALG, junco trenzado a mano',
     seller: 'IKEA',
@@ -449,6 +459,7 @@ const ROOM_OF = {
     'bed1desk',
     'bed1chair',
     'dresser',
+    'wardrobedrawers',
     'walllamp',
     'projector',
     'shelf',
@@ -529,8 +540,8 @@ const BED1_LAYOUTS = [
   },
   {
     id: 'desknight',
-    name: 'Escritorio y mesita',
-    note: 'Lo mismo, con la mesita STORKLINTA de 40 en vez de la cómoda: menos sitio para guardar, pero 57 cm libres delante del armario.',
+    name: 'Escritorio, mesita y cajonera en el armario',
+    note: 'En vez de la cómoda junto a la cama: mesita STORKLINTA de 40 (quedan 57 cm delante del armario) y una cajonera GODISHUS de 60 × 40 × 60 dentro del armario, bajo la ropa colgada. Guardan lo mismo que la cómoda.',
   },
   {
     id: 'sym',

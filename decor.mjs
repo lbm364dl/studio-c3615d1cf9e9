@@ -1339,9 +1339,15 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
         soft(0, y, 0.251, 0.38, 0.22, 0.006, mats.oakFoilFront, 0.003, false, g);
         soft(0, y + 0.1, 0.252, 0.3, 0.012, 0.006, mats.dark, 0.002, false, g);
       }
-      // Lámpara de mesilla (atrezo).
-      cyl(0, 0.555, 0, 0.05, 0.06, 0.05, mats.porcelain, false, g);
-      cyl(0, 0.68, 0, 0.09, 0.11, 0.16, mats.cream, false, g);
+      if (fixedDesk) {
+        // Con el aplique encima no hace falta lámpara: un libro y un vaso (atrezo).
+        soft(-0.04, 0.545, 0.02, 0.2, 0.026, 0.15, mats.linenRaw, 0.004, false, g);
+        cyl(0.11, 0.57, -0.1, 0.03, 0.026, 0.08, mats.porcelain, false, g);
+      } else {
+        // Lámpara de mesilla (atrezo).
+        cyl(0, 0.555, 0, 0.05, 0.06, 0.05, mats.porcelain, false, g);
+        cyl(0, 0.68, 0, 0.09, 0.11, 0.16, mats.cream, false, g);
+      }
       tag(null);
     });
     // Zona de trabajo replegable en la pared de la cabecera, entre la cama y el balcón: misma
@@ -1385,6 +1391,20 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
         soft(0.2, 0.778, cz - 0.2, 0.16, 0.028, 0.22, mats.linenRaw, 0.004, false);
         soft(0.2, 0.803, cz - 0.2, 0.15, 0.022, 0.2, mats.moss, 0.004, false);
         cyl(0.3, 0.8, cz - 0.02, 0.032, 0.028, 0.08, mats.porcelain, false);
+        tag(null);
+      }
+      if (!dresser) {
+        // 'desknight': en vez de la cómoda junto a la cama, la mesita de 40 y una cajonera IKEA
+        // GODISHUS (60 × 40 × 60, blanca, 3 cajones) dentro del módulo derecho del armario
+        // empotrado, bajo la ropa colgada. Con 40 de fondo cabe aunque las correderas resten sitio.
+        tag('wardrobedrawers');
+        const wx = 1.2375,
+          wz = 4.0;
+        soft(wx, 0.3, wz, 0.6, 0.6, 0.4, mats.white || mats.cream, 0.006, false);
+        for (const y of [0.11, 0.3, 0.49]) {
+          soft(wx, y, wz - 0.202, 0.58, 0.175, 0.006, mats.cream, 0.003, false);
+          soft(wx, y + 0.07, wz - 0.206, 0.14, 0.012, 0.008, mats.metal, 0.003, false);
+        }
         tag(null);
       }
     } else foldingDesk({ id: 'bed1-desk', wallX: 0, zc: sym ? 0.377 : 0.52, foldedAt: [0.4, 0.035, true] });
