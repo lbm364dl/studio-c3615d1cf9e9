@@ -486,11 +486,11 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
   }
   // Taza: cuerpo, café y un asa en D pegada al costado. El asa es medio aro vertical cuyo plano
   // pasa por el eje de la taza (antes era un aro entero girado 90°, de canto contra la taza).
-  function mug(x, y, z) {
+  function mug(x, y, z, to = parent) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
     g.rotation.y = (x * 7 + z * 3) % (Math.PI * 2); // cada taza con el asa hacia un lado distinto
-    parent.add(g);
+    to.add(g);
     cyl(0, 0.045, 0, 0.035, 0.03, 0.09, mats.porcelain, false, g);
     const handle = add(
       new THREE.TorusGeometry(0.024, 0.0055, 10, 20, Math.PI),
@@ -551,18 +551,18 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     arch.rotation.z = -0.2;
     rod([-w * 0.25, -h * 0.22, 0.028], [w * 0.25, h * 0.26, 0.028], 0.003, mats.brass, g);
   }
-  function curtain(x, z, width, height = 2.3) {
+  function curtain(x, z, width, height = 2.32) {
     const g = new THREE.PlaneGeometry(width, height, 24, 32),
       p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const px = p.getX(i),
         py = p.getY(i);
-      p.setZ(i, 0.022 * Math.sin((px / width) * Math.PI * 6 + py * 0.4) + 0.006 * Math.cos(py * 5));
-      p.setY(i, py + 0.008 * Math.cos(px * 40));
+      p.setZ(i, 0.015 * Math.sin((px / width) * Math.PI * 6 + py * 0.35) + 0.003 * Math.cos(py * 5));
+      p.setY(i, py + 0.005 * Math.cos(px * 40));
     }
     g.computeVertexNormals();
     const cloth = mats.cream;
-    const o = add(g, cloth, x, 2.35 - height / 2, z, false);
+    const o = add(g, cloth, x, 2.37 - height / 2, z, false);
     o.material.side = THREE.DoubleSide;
     o.castShadow = false;
     o.userData.ceilingHung = true; // se oculta en maqueta: cuelga de una barra que el corte elimina
@@ -575,7 +575,7 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
   // Reparto: la franja z 3,84–4,65 queda libre (paso entre dormitorios, cocina y baño).
   // Sofá cama en la pared del baño; tele y mesa en la pared de enfrente.
   // Disposiciones: 'daily', 'tv', 'lounge', 'tvfull', 'guests', 'bed' (lista LAYOUTS en app.js).
-  const guests = layout === 'guests' || layout === 'alvinv',
+  const guests = layout === 'guests' || layout === 'alvinv' || layout === 'nalinv',
     bed = layout === 'bed',
     tvFull = layout === 'tvfull',
     lounge = layout === 'lounge',
@@ -602,7 +602,56 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     // quedan 57 cm detrás de las sillas y, abierto, 58 cm hasta la mesa.
     alvGuests = layout === 'alvinv',
     alvBed = layout === 'alvbed',
-    alvWall = layout === 'alv' || alvGuests || alvBed;
+    // 'alvtv': tele con invitados, con los dos pufs de asiento en el rincón de la ventana.
+    alvTv = layout === 'alvtv',
+    alvWall = layout === 'alv' || alvGuests || alvBed || alvTv,
+    // Prueba del 08/12/2026 (idea del comprador): sofá cama con chaise JYSK TEGLHUSE y, en vez de
+    // la mesa bajo la tele, una mesa de centro elevable y extensible Voleró Ulisse con ruedas
+    // delante del sofá. 'tg' a diario (mesa pequeña baja), 'tgcena' subida para comer dos viendo
+    // la tele, 'tginv' abierta con invitados, 'tgmed' y 'tgmedinv' lo mismo con la mesa mediana,
+    // 'tgbed' con la cama abierta.
+    // 'tm…' (08/12/2026, tarde): lo mismo girado. El sofá va en la pared de la toma de la tele,
+    // con la chaise en el extremo de la entrada, y la tele en la pared del baño (necesita un
+    // enchufe nuevo en esa pared). Ni la cama abierta ni la mesa abierta tocan la puerta de entrada.
+    tm = layout.startsWith('tm'),
+    tg = layout.startsWith('tg'),
+    // 'tr…' (08/12/2026, noche): la tele se queda en la pared de la toma (sin obra eléctrica).
+    // Sofá cama recto de apertura italiana (Shiito TARANCÓN/FREE/ITALO, ~200 × 96–100) en la pared del baño,
+    // un banco baúl de almacenaje y la mesa Ulisse Mediano. La cama se abre hacia la tele por el centro
+    // del sofá y no llega a la puerta; con invitados se come por tres lados de la mesa y el lado de la tele queda de paso.
+    tr = layout.startsWith('tr'),
+    // 'ea…' (10/12/2026): Prueba E — IKEA ÄLVDALEN recto (194 × 82, abierto 135) + mesa elevable
+    // Voleró Ulisse Mediano (110 × 60 → 110 × 120) + banco baúl tapizado HOMCOM 61 L (101 × 38,5 × 44,5)
+    // + silla plegable FRÖSVI. Puerta 90° libre y pasos holgados en las cuatro situaciones.
+    ea = layout.startsWith('ea'),
+    // 'va…' (10/12/2026): Salón definitivo decidido — IKEA SALTSJÖBADEN Blekinge blanco (185 × 105 × 100,
+    // brazos rectos de 13 cm → 161 cm libres entre brazos para 3 personas, asiento a 46 cm con muelles
+    // ensacados, cama king 161 × 198 en ~208 cm de fondo, funda lavable, 699 €) + mesa elevable/extensible
+    // Voleró Ulisse Mediano Roble claro (110 × 60 → 110 × 120) + banco baúl tapizado HOMCOM 61 L beige
+    // (101 × 38,5 × 44,5) + silla plegable acolchada IKEA FRÖSVI.
+    va = layout.startsWith('va'),
+    vaTv = layout === 'vatv',
+    ch = tg || tm || tr || ea || va,
+    tgBed = layout === 'tgbed' || layout === 'tmbed' || layout === 'trbed' || layout === 'eabed' || layout === 'vabed',
+    tgMed = layout === 'tgmed' || layout === 'tgmedinv' || tm || tr || ea || va,
+    tgOpen = layout === 'tginv' || layout === 'tgmedinv' || layout === 'tminv' || layout === 'trinv' || layout === 'eainv' || layout === 'vainv',
+    tgMeal = layout === 'tgcena' || layout === 'tmcena' || layout === 'trcena' || layout === 'eacena' || layout === 'vacena',
+    // Sofá cama de arrastre Nalui Nest 3 en beige (211 × 86 × 88), el primero que se eligió, en la
+    // distribución de siempre: 'nal' a diario, 'nallounge' con el arrastre sacado y el respaldo
+    // puesto, 'naltv' tele con invitados, 'nalinv' comida con invitados y 'nalbed' de noche.
+    nalGuests = layout === 'nalinv',
+    nalBed = layout === 'nalbed',
+    nalLounge = layout === 'nallounge',
+    nalTv = layout === 'naltv',
+    // Comer viendo la tele (07/12/2026): en la mesa bajo la tele no se puede (se está de lado, a
+    // 30 cm de la pared, con la pantalla sobre el hombro). La mesa cerrada se arrima al sofá, que
+    // hace de banco, y las sillas se quedan en la pared. 'cenatele' con el SALTSJÖBADEN y
+    // 'nalcena' con el Nalui.
+    nalMeal = layout === 'nalcena',
+    mealTv = layout === 'cenatele' || nalMeal,
+    nal = layout === 'nal' || nalGuests || nalBed || nalLounge || nalTv || nalMeal,
+    // Frente del sofá cerrado en cada caso (x del piso).
+    front = va ? 3.53 : tr ? 3.6 : tm ? 2.75 : tg ? 3.74 : alvWall || ea ? 3.76 : nal ? 3.74 : 3.555;
   // Colores calibrados: se ajustaron hasta que, con la luz de la maqueta, el color en pantalla
   // coincide con el color dominante de la foto de cada producto (16/11/2026).
   Object.assign(mats, {
@@ -755,9 +804,195 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     // invitados se gira hacia la mesa; en 'exentopaso' se adelanta 70 cm para dejar paso detrás.
     if (islandGuests) alvdalen({ backX: 2.52, zc: islandZ, faceRight: true, loose: false });
     else alvdalen({ backX: islandPaso ? 3.19 : 3.88, zc: islandZ, open: islandBed });
-  } else if (alvWall) {
+  } else if (alvWall || ea) {
     // Contra la pared del baño (respaldo a 1 cm), de z 4,66 a 6,60.
-    alvdalen({ backX: 4.58, zc: 5.63, open: alvBed });
+    alvdalen({ backX: 4.58, zc: 5.63, open: alvBed || (ea && tgBed) });
+  } else if (va) {
+    // IKEA SALTSJÖBADEN (185 × 105 × 100 cm, asiento a 46 cm, brazos rectos de 13 cm → 161 cm libres
+    // entre brazos para 3 personas). Funda Blekinge blanco (100 % algodón desenfundable y lavable;
+    // también disponible en Vittangi beige claro/blanco al mismo precio, 699 €). Patas de madera maciza
+    // clara + ruedecillas delanteras ocultas. Colocado de z 4,76 a 6,61 (centro 5,685). Desplegado hacia
+    // delante: cama king size de 161 × 198 cm (z 4,88–6,49, fondo abierto ~208 cm → x_local 2,50–4,58).
+    // Puerta de entrada libre (90°) siempre y cajón de almacenaje bajo la cama.
+    const sf = mats.sofaSalt || (mats.sofaSalt = Object.assign(fabric('#ebe6dc'), { map: melange, bumpScale: 0.005 })),
+      zc = 5.685,
+      backX = 4.58;
+    tag('sofasalt');
+    // Brazos rectos de 13 cm (altura total 64 cm sobre patas de madera maciza de 4 cm)
+    for (const dz of [-0.86, 0.86]) {
+      soft(backX - 0.525, 0.34, zc + dz, 1.05, 0.6, 0.13, sf, 0.025);
+      for (const lx of [backX - 0.99, backX - 0.06])
+        soft(lx, 0.02, zc + dz, 0.045, 0.04, 0.045, mats.beech, 0.004, false);
+    }
+    // Estructura trasera del respaldo (encajada limpiamente entre ambos brazos de ±0,795)
+    soft(backX - 0.055, 0.42, zc, 0.11, 0.72, 1.59, sf, 0.03);
+    contact(backX - 0.525, zc, 1.12, 1.92);
+    if (tgBed) {
+      // Cama desplegada frontalmente de 161 × 198 cm (fondo total 208 cm: x_local 2,50–4,58, altura 46 cm).
+      const mx = backX - 2.08 + 0.99; // centro del colchón de 1,98 m (2,50..4,48)
+      // Base frontal extensible con ruedecillas + cajón de almacenaje gris oscuro bajo el centro
+      soft(backX - 1.56, 0.17, zc, 1.04, 0.26, 1.59, sf, 0.02);
+      soft(backX - 0.68, 0.14, zc, 0.65, 0.2, 1.5, mats.dark, 0.015, false);
+      for (const dz of [-0.75, 0.75])
+        cyl(backX - 2.03, 0.02, zc + dz, 0.02, 0.02, 0.03, mats.dark, false).rotation.x = Math.PI / 2;
+      // Colchón de muelles ensacados continuo (cara superior a 46 cm)
+      soft(mx, 0.38, zc, 1.98, 0.16, 1.59, mats.cream, 0.04);
+      for (const dz of [-0.42, 0.42]) {
+        const p = cushion(backX - 0.4, 0.52, zc + dz, 0.42, 0.68, 0.14, mats.cream, { e1: 0.85, e2: 0.35, solid: false });
+        p.rotation.y = Math.PI / 2;
+      }
+      const duvet = cushion(backX - 1.32, 0.5, zc, 1.38, 1.56, 0.11, mats.linenRaw, { e1: 0.55, e2: 0.16, solid: false });
+      duvet.rotation.y = Math.PI / 2;
+      contact(mx, zc, 2.04, 1.68);
+    } else {
+      // Bancada frontal extensible cerrada (y 0,04–0,30 bajo los asientos, sin solapar)
+      soft(backX - 0.57, 0.17, zc, 0.92, 0.26, 1.59, sf, 0.02);
+      for (const dz of [-0.75, 0.75])
+        cyl(backX - 0.99, 0.02, zc + dz, 0.018, 0.018, 0.025, mats.dark, false).rotation.x = Math.PI / 2;
+      // Dos amplios asientos de muelles ensacados (79 cm cada uno, cara superior a 46 cm)
+      // + dos grandes cojines de respaldo hasta 98 cm, sin solapar entre sí ni con los brazos.
+      const lean = [-0.13, -0.15];
+      [-0.398, 0.398].forEach((dz, i) => {
+        cushion(backX - 0.57, 0.38, zc + dz, 0.88, 0.788, 0.16, sf, SEAT);
+        const back = cushion(backX - 0.22, 0.72, zc + dz, 0.52, 0.785, 0.2, sf, BACK);
+        back.rotation.set(0, 0, Math.PI / 2 + lean[i]);
+      });
+      // Dos cojines de lino natural DYTÅG apoyados sobre el asiento y recostados contra el respaldo
+      tag('cushions');
+      for (const [k, dz] of [-0.56, 0.56].entries()) {
+        const dc = cushion(backX - 0.365, 0.6, zc + dz, 0.36, 0.36, 0.1, mats.linenRaw, { e1: 0.75, e2: 0.35, solid: false });
+        dc.rotation.set(0, k ? -0.16 : 0.16, Math.PI / 2 - 0.22);
+      }
+    }
+    tag(null);
+  } else if (tr) {
+    // Shiito TARANCÓN: 200 × 98 × 106 cm, asiento a 48. Apertura italiana: cama de 140 × 190 con
+    // colchón de 18 cm que sale perpendicular a la pared y ocupa 210 cm de fondo. De z 4,77 a 6,77.
+    // Aspecto esquemático, en beige.
+    const tf = mats.sofaTr || (mats.sofaTr = Object.assign(fabric('#d8cfbf'), { map: melange, bumpScale: 0.006 })),
+      zc = 5.77;
+    tag('sofatr');
+    soft(4.09, 0.2, zc, 0.98, 0.28, 2.0, tf, 0.03);
+    for (const dz of [-0.93, 0.93]) soft(4.09, 0.34, zc + dz, 0.98, 0.6, 0.14, tf, 0.05);
+    soft(4.48, 0.66, zc, 0.2, 0.8, 1.72, tf, 0.06);
+    contact(4.09, zc, 1.08, 2.1);
+    if (tgBed) {
+      soft(3.41, 0.27, zc, 1.84, 0.05, 1.4, mats.dark, 0.01);
+      soft(3.41, 0.39, zc, 1.84, 0.18, 1.4, mats.cream, 0.05);
+      for (const dz of [-0.66, 0.66]) for (const lx of [2.55, 3.3]) cyl(lx, 0.125, zc + dz, 0.015, 0.015, 0.25, mats.dark, false);
+      for (const dz of [-0.35, 0.35]) {
+        const p = cushion(4.08, 0.54, zc + dz, 0.4, 0.6, 0.13, mats.cream, { e1: 0.85, e2: 0.35, solid: false });
+        p.rotation.y = Math.PI / 2;
+      }
+      const duvet = cushion(3.2, 0.52, zc, 1.3, 1.45, 0.1, mats.linenRaw, { e1: 0.55, e2: 0.16, solid: false });
+      duvet.rotation.y = Math.PI / 2;
+      contact(3.41, zc, 1.9, 1.5);
+    } else {
+      for (const dz of [-0.57, 0, 0.57]) {
+        soft(3.99, 0.41, zc + dz, 0.76, 0.14, 0.56, tf, 0.05);
+        const c = soft(4.3, 0.72, zc + dz, 0.2, 0.5, 0.55, tf, 0.08, false);
+        c.rotation.z = 0.12;
+      }
+    }
+    tag(null);
+  } else if (ch) {
+    // JYSK TEGLHUSE con chaise reversible: 220 × 84 (152 en la chaise) × 83 cm, asiento a 48 y
+    // 54 de fondo, arcón en la chaise. Abierto ocupa 152 × 220 (cama de 140 × 197). Va de z 4,77
+    // (la esquina del pasillo) a 6,97, con la chaise en el extremo del pasillo: en el de la
+    // entrada taparía la puerta. El ancho de la chaise no está publicado: dibujado con 80 cm.
+    // Aspecto esquemático (brazos y cojines supuestos), en gris claro.
+    const tf = mats.sofaTg || (mats.sofaTg = Object.assign(fabric('#c9c6bf'), { map: melange, bumpScale: 0.006 })),
+      z0 = 4.77,
+      z1 = 6.97,
+      zc = (z0 + z1) / 2,
+      cz1 = z0 + 0.8;
+    // Dibujado contra la pared del baño dentro de un grupo. De noche ('tgbed') el grupo se corre
+    // 33 cm hacia el pasillo para que la cama abierta no tape la puerta de entrada. En 'tm…' el
+    // grupo gira 180°: respaldo en la pared de la toma (z 4,31–6,51) y chaise en el extremo de la entrada.
+    const sg = new THREE.Group();
+    if (tm) {
+      sg.rotation.y = Math.PI;
+      sg.position.set(6.49, 0, 11.28);
+    } else if (tgBed) sg.position.z = -0.33;
+    parent.add(sg);
+    tag('sofatg');
+    soft(4.16, 0.17, zc, 0.84, 0.22, 2.2, tf, 0.03, true, sg);
+    soft(3.82, 0.17, (z0 + cz1) / 2, 1.52, 0.22, 0.8, tf, 0.03, true, sg);
+    soft(4.5, 0.55, zc, 0.16, 0.56, 2.0, tf, 0.05, true, sg);
+    soft(4.16, 0.33, z1 - 0.05, 0.84, 0.54, 0.1, tf, 0.04, true, sg);
+    soft(3.82, 0.33, z0 + 0.05, 1.52, 0.54, 0.1, tf, 0.04, true, sg);
+    for (const lx of [3.12, 3.8, 4.5]) for (const lz of [z0 + 0.06, z1 - 0.06]) if (lx > 3.2 || lz < cz1) cyl(lx, 0.03, lz, 0.02, 0.02, 0.06, mats.dark, false, sg);
+    contact(4.16, zc, 0.94, 2.3, sg);
+    contact(3.82, (z0 + cz1) / 2, 1.62, 0.9, sg);
+    if (tgBed) {
+      // Arrastre sacado delante de los asientos hasta el fondo de la chaise y cama hecha.
+      soft(3.4, 0.17, (cz1 + z1) / 2, 0.68, 0.22, z1 - cz1 - 0.1, tf, 0.03, true, sg);
+      soft(3.78, 0.38, zc, 1.44, 0.2, 2.0, tf, 0.04, true, sg);
+      const duvet = cushion(3.7, 0.52, zc + 0.2, 1.55, 1.3, 0.1, mats.linenRaw, { e1: 0.55, e2: 0.16, solid: false }, sg);
+      duvet.rotation.y = Math.PI / 2;
+      for (const px of [3.45, 4.05]) cushion(px, 0.52, z0 + 0.36, 0.56, 0.4, 0.13, mats.cream, { e1: 0.85, e2: 0.35, solid: false }, sg);
+    } else {
+      soft(3.76, 0.38, z0 + 0.45, 1.36, 0.2, 0.66, tf, 0.05, true, sg);
+      for (const cz of [cz1 + 0.34, cz1 + 0.98]) soft(4.08, 0.38, cz, 0.7, 0.2, 0.62, tf, 0.05, true, sg);
+      for (const cz of [z0 + 0.45, cz1 + 0.34, cz1 + 0.98]) {
+        const c = soft(4.36, 0.66, cz, 0.18, 0.4, 0.6, tf, 0.07, false, sg);
+        c.rotation.z = 0.14;
+      }
+      tag('cushions');
+      const c = soft(4.26, 0.66, z1 - 0.3, 0.12, 0.42, 0.42, mats.linenRaw, 0.07, false, sg);
+      c.rotation.set(0, -0.14, 0.3);
+    }
+    tag(null);
+  } else if (nal) {
+    // Nalui Nest 3, beige: 211 × 86 × 88 cm, asiento a 46 (53 de fondo, 190 entre brazos), brazos
+    // de 10,5 cm (62 de alto). Arrastre con ruedas: abierto mide 140 cm de fondo y el respaldo se
+    // queda puesto (112 cm de asiento); sin cojines de respaldo, cama de 128 × 190. De z 4,66 a 6,77.
+    const nb = mats.sofaNalui || (mats.sofaNalui = Object.assign(fabric('#d3bca3'), { map: melange, bumpScale: 0.006 })),
+      nbDark = mats.sofaNaluiDark || (mats.sofaNaluiDark = fabric('#b9a188')),
+      inner = 1.9,
+      out = nalLounge || nalBed;
+    tag('sofanal');
+    soft(4.53, 0.36, sofaZ, 0.14, 0.62, inner, nb, 0.05);
+    for (const dz of [-1.0025, 1.0025]) soft(4.17, 0.335, sofaZ + dz, 0.86, 0.57, 0.105, nb, 0.05);
+    soft(4.11, 0.175, sofaZ, 0.7, 0.25, inner, nb, 0.02);
+    for (const x of [3.8, 4.54])
+      for (const dz of [-1.0, 1.0]) cyl(x, 0.025, sofaZ + dz, 0.025, 0.025, 0.05, mats.beech, false);
+    contact(4.17, sofaZ, 1.0, 2.25);
+    if (out) {
+      // Arrastre sacado: plataforma con ruedas hasta x = 3,20 (140 cm desde la pared).
+      soft(3.48, 0.19, sofaZ, 0.56, 0.22, inner, nb, 0.02);
+      for (const dz of [-0.85, 0.85])
+        cyl(3.25, 0.04, sofaZ + dz, 0.035, 0.035, 0.03, mats.dark, false).rotation.x = Math.PI / 2;
+    }
+    for (const dz of [-0.55, 0.55]) soft(out ? 3.195 : 3.755, 0.21, sofaZ + dz, 0.012, 0.11, 0.035, nbDark, 0.005, false);
+    if (nalBed) {
+      // Noche: sin cojines de respaldo. La cama (128 × 190, a 46 cm) son los tres cojines de
+      // asiento más los dos del arrastre; encima, almohada y nórdico.
+      for (const dz of [-0.633, 0, 0.633]) cushion(4.11, 0.385, sofaZ + dz, 0.7, 0.63, 0.17, nb, SEAT);
+      for (const dz of [-0.475, 0.475]) cushion(3.48, 0.385, sofaZ + dz, 0.56, 0.945, 0.17, nb, SEAT);
+      const pillow = cushion(3.86, 0.52, 5.0, 0.66, 0.4, 0.15, mats.cream, { e1: 0.85, e2: 0.35, solid: false });
+      pillow.rotation.y = 0.06;
+      const duvet = cushion(3.84, 0.5, sofaZ + 0.28, 1.3, 1.32, 0.13, mats.linenRaw, { e1: 0.55, e2: 0.16, solid: false });
+      duvet.rotation.y = -0.03;
+    } else {
+      const lean = [-0.15, -0.11, -0.17],
+        yaw = [0.035, -0.02, 0.03];
+      [-0.633, 0, 0.633].forEach((dz, i) => {
+        cushion(4.11, 0.385, sofaZ + dz, 0.7, 0.63, 0.17, nb, SEAT);
+        const back = cushion(4.335 - i * 0.004, 0.695, sofaZ + dz * 0.985, 0.48, 0.62, 0.21, nb, BACK);
+        back.rotation.set(0, yaw[i], Math.PI / 2 + lean[i]);
+      });
+      for (const s2 of [-1, 1]) {
+        const pillow = cushion(4.02, 0.575, sofaZ + s2 * 0.82, 0.54, 0.29, 0.13, nb, { e1: 0.85, e2: 0.3, solid: false });
+        pillow.rotation.x = s2 * (Math.PI / 2 - 0.5);
+      }
+      if (nalLounge) {
+        // Tele tumbados: respaldo puesto, 112 cm de asiento para estirar las piernas.
+        for (const dz of [-0.475, 0.475]) cushion(3.48, 0.385, sofaZ + dz, 0.56, 0.945, 0.17, nb, SEAT);
+        const throwBlanket = soft(3.5, 0.475, 6.2, 0.5, 0.03, 0.6, mats.knitThrow || (mats.knitThrow = fabric('#cbbca4')), 0.014, false);
+        throwBlanket.rotation.y = 0.05;
+      }
+    }
   } else {
     tag('sofa');
     // Bancada, respaldo y brazos.
@@ -796,7 +1031,8 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
   // Lámpara de pie IKEA LAUTERS, fresno / blanco: trípode de madera, pantalla de 37 cm, de 119 a
   // 151 cm de alto, en el rincón entre el brazo del sofá y la ventana.
   tag('floorlamp');
-  {
+  // Con el sofá en la pared del baño no se pone: el rincón no tiene enchufe (07/12/2026).
+  if (!nal && !alvWall && !ch) {
     // Delante de los pufs apilados del rincón (x 4,38), sin tocarlos. Con el sofá exento, a la
     // izquierda de la ventana, para no estorbar a la silla de ese lado de la mesa.
     const lx = island ? 3.765 : 3.86,
@@ -814,11 +1050,120 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
   // Tele Hisense 65U7S Pro de 65" (144,6 × 83,7 × 5,2 cm, borde inferior a 1,0 m) con soporte fijo Vogel's TVM 5405 (1,5 cm de la
   // pared). Centrada con el sofá; borde inferior a 1 m, por encima de la mesa.
   // Con el sofá exento la tele va centrada con él (z 4,73–6,17): sigue tapando la toma (z 5,49).
-  const tvZ = island ? islandZ : sofaZ,
+  // Decisión del 10/12/2026 (salón definitivo 'va…'): tele TCL 65Q6C de 65" QD-Mini LED con Google TV
+  // (144,4 × 83,2 × 5,6 cm, ~18 kg, VESA 300 × 300; sirve el mismo soporte Vogel's TVM 5405).
+  // A 2,17 m de los ojos ofrece 33° de campo visual (punto óptimo RTINGS/THX). Al no haber sillas bajo la tele,
+  // baja a altura ergonómica de cine (borde inferior a 0,85 m, centro a 1,27 m). Centrada en z 5,66 (de 4,94 a 6,38):
+  // tapa la toma (z 5,60, y 1,075 m), deja 25 cm hasta el perchero y 72 cm hasta el escalón para el convector.
+  const big = nal || alvWall || (ch && !va),
+    tvZ = island ? islandZ : tm ? 5.65 : big || va ? 5.66 : sofaZ,
+    // En 'tm…' la tele va en la pared del baño: se refleja la x (1,90 ↔ 4,59).
+    tvX = (x) => (tm ? 6.49 - x : x),
+    tvW = big ? 1.668 : va ? 1.444 : 1.446,
+    tvH = big ? 0.963 : va ? 0.832 : 0.837,
+    tvY = big ? 1.0 + 0.963 / 2 : va ? 0.85 + 0.832 / 2 : 1.4185,
     tvSet = new THREE.Group();
   parent.add(tvSet);
-  soft(1.941, 1.4185, tvZ, 0.052, 0.837, 1.446, mats.tvBody, 0.008, false, tvSet);
-  soft(1.9685, 1.4215, tvZ, 0.004, 0.815, 1.432, mats.tvScreen, 0.001, false, tvSet);
+  soft(tvX(1.941), tvY, tvZ, 0.056, tvH, tvW, mats.tvBody, 0.008, false, tvSet);
+  soft(tvX(1.9705), tvY + 0.003, tvZ, 0.004, tvH - 0.022, tvW - 0.014, mats.tvScreen, 0.001, false, tvSet);
+  if ((big || va) && !tm) {
+    // En las disposiciones antiguas había consola colgada en el escalón (x 1,995, z 3,84–4,22);
+    // en 'va' se deja esa pared limpia sin consola ni convector (decisión 10/12/2026).
+    if (!va) {
+      tag(null);
+      soft(2.058, 1.2, 4.04, 0.096, 0.36, 0.216, mats.white, 0.02, false);
+      soft(2.107, 1.2, 4.04, 0.002, 0.3, 0.035, mats.dark, 0.001, false);
+    }
+    if (va) {
+      // Mueble volado IKEA BESTÅ 180 × 22 × 38 cm (blanco + 3 puertas BJÖRKÖVIKEN de palillería
+      // vertical de chapa de roble, 225 €). Colgado a 25 cm del suelo (y 0,25–0,63 → 22 cm libres
+      // bajo la tele de 65"), de z 4,76 a 6,56 (sobresale 18 cm simétricos a cada lado de la tele).
+      // Interior hueco en 3 módulos de 56 × 18 × 34 cm con 3 puertas clicables que se abren;
+      // el módulo central aloja el router (de pie con antenas), el mini-PC y la regleta de 6 tomas.
+      tag('tvunit');
+      const bw = 1.8,
+        bd = 0.2,
+        bh = 0.38,
+        by0 = 0.25,
+        byc = by0 + bh / 2,
+        bz0 = tvZ - bw / 2;
+      // Carcasa hueca (tapa superior, base inferior, laterales, 2 separadores internos y traseras laterales)
+      soft(1.9 + bd / 2, by0 + 0.009, tvZ, bd, 0.018, bw, mats.white, 0.003);
+      soft(1.9 + bd / 2, by0 + bh - 0.009, tvZ, bd, 0.018, bw, mats.white, 0.003);
+      for (const lz of [bz0 + 0.009, bz0 + 0.6, bz0 + 1.2, bz0 + bw - 0.009])
+        soft(1.9 + bd / 2, byc, lz, bd, bh - 0.036, 0.018, mats.white, 0.002);
+      // Trasera cerrada en módulos laterales; el central queda abierto atrás para ventilación y cables
+      for (const cz of [bz0 + 0.3, bz0 + 1.5]) {
+        soft(1.906, byc, cz, 0.012, bh - 0.036, 0.564, mats.white, 0.001, false);
+        // Balda interior en los dos módulos laterales
+        soft(1.9 + bd / 2 - 0.005, byc, cz, bd - 0.025, 0.016, 0.564, mats.white, 0.002, false);
+      }
+      // Interior del módulo central (z 5,36–5,96): router de pie, mini-PC y regleta de 6 tomas
+      {
+        const plastic = (color, roughness) => new THREE.MeshStandardMaterial({ color, roughness }),
+          shell = plastic('#3a3d42', 0.55),
+          gloss = plastic('#15171a', 0.12),
+          led = new THREE.MeshBasicMaterial({ color: '#4fe08f' }),
+          amber = new THREE.MeshBasicMaterial({ color: '#f0b23c' }),
+          lan = plastic('#e3c02f', 0.6),
+          silver = plastic('#c6c8ca', 0.4),
+          floorY = by0 + 0.018;
+        // Router en paralelo a la pared (ocupa solo 9 cm de fondo dentro de los 18 cm útiles)
+        const rx = 1.98,
+          rz = tvZ + 0.14;
+        soft(rx, floorY + 0.007, rz, 0.09, 0.014, 0.13, shell, 0.004, false);
+        soft(rx, floorY + 0.095, rz, 0.042, 0.165, 0.19, shell, 0.01, false);
+        soft(rx + 0.0215, floorY + 0.095, rz, 0.002, 0.148, 0.174, gloss, 0.001, false);
+        [-0.055, -0.03, -0.005, 0.02, 0.045].forEach((dz, i) =>
+          soft(rx + 0.023, floorY + 0.048, rz + dz, 0.001, 0.004, 0.008, i === 4 ? amber : led, 0.0005, false),
+        );
+        for (const dz of [-0.072, 0.072])
+          rod([rx - 0.018, floorY + 0.17, rz + dz], [rx - 0.022, floorY + 0.305, rz + dz * 1.15], 0.005, shell);
+        // Mini-PC servidor al lado del router
+        const px = 1.99,
+          pz = tvZ - 0.08;
+        soft(px, floorY + 0.024, pz, 0.125, 0.042, 0.125, silver, 0.008, false);
+        soft(px + 0.0625, floorY + 0.024, pz, 0.002, 0.03, 0.115, gloss, 0.001, false);
+        soft(px + 0.064, floorY + 0.024, pz - 0.035, 0.001, 0.005, 0.005, led, 0.0005, false);
+        // Regleta blanca de 6 tomas pegada al fondo del módulo central + cable de red amarillo
+        soft(1.93, floorY + 0.02, tvZ - 0.22, 0.045, 0.035, 0.26, mats.white, 0.005, false);
+        rod([rx - 0.02, floorY + 0.012, rz - 0.05], [px - 0.04, floorY + 0.012, pz + 0.04], 0.003, lan);
+      }
+      // 3 puertas clicables BJÖRKÖVIKEN (palillería vertical de roble natural, 60 × 38 cm)
+      const slatDark = mats.oakSlatGap || (mats.oakSlatGap = new THREE.MeshStandardMaterial({ color: '#6b553b', roughness: 0.9 }));
+      [0, 1, 2].forEach((k) => {
+        // Bisagra en el borde exterior (mód. 0 abre hacia −z; mód. 1 y 2 abren hacia +z)
+        const hingeRight = k === 0,
+          hingeZ = bz0 + k * 0.6 + (hingeRight ? 0.004 : 0.596),
+          dir = hingeRight ? 1 : -1,
+          doorPivot = new THREE.Group();
+        doorPivot.position.set(1.9 + bd + 0.01, byc, hingeZ);
+        parent.add(doorPivot);
+        // Hoja base + listones verticales de roble claro (aspecto BJÖRKÖVIKEN)
+        soft(0, 0, dir * 0.296, 0.016, bh - 0.006, 0.592, slatDark, 0.002, false, doorPivot);
+        for (let i = 0; i < 16; i++) {
+          const sz = dir * (0.018 + i * 0.037);
+          soft(0.008, 0, sz, 0.009, bh - 0.008, 0.026, mats.oak, 0.002, false, doorPivot);
+        }
+        register({
+          id: `tvunit-door-${k}`,
+          kind: 'custom',
+          object: doorPivot,
+          apply: (v) => {
+            doorPivot.rotation.y = (hingeRight ? 1 : -1) * 1.65 * v;
+          },
+        });
+      });
+      contact(1.9 + bd / 2, tvZ, 0.26, bw + 0.08);
+      tag(null);
+      // Canaleta blanca discreta desde detrás de la tele hasta el módulo central
+      soft(1.908, 0.75, 5.56, 0.014, 0.24, 0.032, mats.white, 0.002, false);
+    } else {
+      soft(1.93, 0.6, tvZ, 0.04, 0.05, 0.32, mats.white, 0.008, false);
+      rod([1.912, 1.0, 5.49], [1.912, 0.625, 5.49], 0.004, mats.white);
+    }
+    tag('tv');
+  }
   // Al pulsarla se enciende: la pantalla pasa de negro a una imagen azulada.
   register({
     id: 'tv',
@@ -841,7 +1186,7 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     g2.fillStyle = halo;
     g2.fillRect(0, 0, 256, 256);
     const glow = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.5, 1.75),
+      new THREE.PlaneGeometry(tvW + 1.05, tvH + 0.91),
       new THREE.MeshBasicMaterial({
         map: bakeTexture(glowCanvas),
         transparent: true,
@@ -850,14 +1195,14 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
         toneMapped: false,
       }),
     );
-    glow.position.set(1.906, 1.4185, tvZ);
-    glow.rotation.y = Math.PI / 2;
+    glow.position.set(tvX(1.906), tvY, tvZ);
+    glow.rotation.y = tm ? -Math.PI / 2 : Math.PI / 2;
     glow.userData.nonSolid = true;
     glow.userData.product = 'ledstrip';
     glow.castShadow = glow.receiveShadow = false;
     parent.add(glow);
     const wash = new THREE.PointLight(0xffd9a8, 0, 3.2, 2);
-    wash.position.set(2.05, 1.5, tvZ);
+    wash.position.set(tvX(2.05), tvY + 0.08, tvZ);
     parent.add(wash);
     register({
       id: 'living-strip',
@@ -876,27 +1221,349 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
   if (tv && !tvFull) {
     pouf(3.3, sC - 0.45);
     pouf(3.3, sC + 0.45);
+  } else if (alvTv) {
+    // Tele con invitados: el ÄLVDALEN acaba en z 6,60 y deja 63 cm hasta la pared de la entrada;
+    // caben los dos pufs de asiento, fuera del giro de la puerta (a más de 1,05 m de la bisagra).
+    pouf(4.3, 6.93);
+    pouf(3.84, 6.96);
+  } else if (ch) {
+    // Sin pufs: con chaise no hacen falta de reposapiés y para comer se usan sillas plegables.
+  } else if (nalTv) {
+    // Tele con invitados: un puf es el asiento del rincón de la ventana (con un cojín contra la
+    // pared); el otro, delante, le hace de reposapiés o de mesa.
+    pouf(4.37, 7.0);
+    pouf(3.9, 6.99);
   } else {
     pouf(4.38, 7.01);
     pouf(4.38, 7.01, 0.3);
   }
+  // Mesitas nido delante del sofá (idea del comprador, 06/12/2026). Juego de 2 SONGMICS LET07WN:
+  // tablero redondo blanco y tres patas de madera; la grande Ø45 × 50 y la pequeña Ø34,5 × 35,5,
+  // que se guarda debajo. El hueco entre el sofá y la mesa del comedor es también el paso a los
+  // dormitorios, así que no van centradas: van frente al último asiento, del lado de la ventana,
+  // donde enfrente está la silla recogida y no la mesa, y el paso es más ancho.
+  //  · a diario y viendo la tele: recogidas (la pequeña debajo), a 5 cm del frente del sofá;
+  //  · 'lounge': la pequeña sacada hacia el centro del sofá;
+  //  · con invitados y de noche: recogidas junto a la lámpara, a la derecha de la puerta de
+  //    entrada (bajo la tele no: con la mesa extendida el paso va pegado a esa pared).
+  if (!island && !ch) {
+    const nest = (x, z, out = 0) => {
+      tag('coffeetable');
+      const one = (cx, cz, r, h, turn) => {
+        cyl(cx, h - 0.009, cz, r, r, 0.018, mats.ikeaWhite || mats.white || mats.cream, true);
+        for (let i = 0; i < 3; i++) {
+          const a2 = turn + (i * 2 * Math.PI) / 3;
+          rod(
+            [cx + Math.cos(a2) * r * 0.55, h - 0.018, cz + Math.sin(a2) * r * 0.55],
+            [cx + Math.cos(a2) * r * 0.82, 0.005, cz + Math.sin(a2) * r * 0.82],
+            0.014,
+            mats.beech,
+          );
+        }
+        contact(cx, cz, r * 2.1, r * 2.1);
+      };
+      one(x, z, 0.225, 0.5, 0.5);
+      one(x + (out ? 0.03 : 0.04), z - (out || 0.05), 0.1725, 0.355, 1.55);
+      tag(null);
+    };
+    // Recogidas bajo la mesa del comedor (65 cm libres) cuando delante del sofá no hay sitio: de
+    // noche, con el arrastre sacado y con gente sentada en el suelo. Con la mesa extendida para
+    // comer se llevan a un dormitorio y no se dibujan. Junto a la puerta de entrada no pueden
+    // quedarse: están dentro del giro de la hoja (corregido el 07/12/2026).
+    if (guests) {
+      // en un dormitorio
+    } else if (bed || alvBed || nalBed || nalLounge || nalTv) nest(2.27, tvZ);
+    else if (mealTv) nest(front - 0.05 - 0.225, 6.5);
+    else nest(front - 0.05 - 0.225, alvWall || nal ? 6.3 : 6.5, lounge || alvWall || nal ? 0.42 : 0);
+  }
   // Sillas de suelo plegables tectake (57 cm de ancho, respaldo regulable), apoyadas en el frente
   // del sofá entre las piernas de quienes están sentados. Cabeza a ≈ 85 cm, bajo la tele.
-  if (tvFull)
+  if (tvFull || nalTv)
     for (const dz of [-0.316, 0.316]) {
+      const fc = nalTv ? sofaZ : sC;
       tag('floorchair');
       // Colchoneta acolchada de dos tramos: asiento en el suelo y respaldo reclinado.
-      cushion(3.23, 0.07, sC + dz, 0.54, 0.56, 0.14, mats.beigeWeave, { e1: 0.5, e2: 0.2 });
-      const back = cushion(3.49, 0.36, sC + dz, 0.56, 0.56, 0.13, mats.beigeWeave, { e1: 0.5, e2: 0.2 });
+      cushion(front - 0.325, 0.07, fc + dz, 0.54, 0.56, 0.14, mats.beigeWeave, { e1: 0.5, e2: 0.2 });
+      const back = cushion(front - 0.065, 0.36, fc + dz, 0.56, 0.56, 0.13, mats.beigeWeave, { e1: 0.5, e2: 0.2 });
       back.rotation.z = Math.PI / 2 - 0.2;
     }
 
-  if (guests) {
+  if (ch) {
+    // Voleró Ulisse (Amazon): tablero en libro sobre tijera con pistón de gas y ruedas.
+    //  · Small: 100 × 45 cerrada, 100 × 90 abierta, de 18 a 75 cm, 27 kg.
+    //  · Mediano: 110 × 60 cerrada, 110 × 120 abierta, de 24 a 74 cm, 43 kg, 4 ruedas (2 con freno).
+    // El largo va en z. Estructura dibujada de forma esquemática.
+    const steel = mats.ulisseSteel || (mats.ulisseSteel = new THREE.MeshStandardMaterial({ color: '#4c4e50', roughness: 0.48, metalness: 0.55 }));
+    const ulisse = (x, z, L, W, h, opened, lift = null) => {
+      tag('ulisse');
+      const ug = new THREE.Group(),
+        topG = new THREE.Group();
+      ug.position.set(x, 0, z);
+      parent.add(ug);
+      ug.add(topG);
+      if (opened) slab(0, -0.011, 0, W * 2, L, 0.02, 0.022, mats.oak, true, topG);
+      else {
+        slab(0, -0.011, 0, W, L, 0.02, 0.022, mats.oak, true, topG);
+        slab(0, -0.034, 0, W, L, 0.02, 0.022, mats.oak, true, topG);
+      }
+      const railOff = opened ? 0.03 : 0.05,
+        hw = W * 0.42,
+        dzs = [-(L / 2 - 0.14), L / 2 - 0.14],
+        up = new THREE.Vector3(0, 1, 0),
+        av = new THREE.Vector3(),
+        bv = new THREE.Vector3(),
+        dv = new THREE.Vector3(),
+        dynRod = (r) => {
+          const m = add(new THREE.CylinderGeometry(r, r, 1, 12), steel, 0, 0, 0, false, ug);
+          return (a, b) => {
+            av.set(...a);
+            bv.set(...b);
+            dv.copy(bv).sub(av);
+            const len = dv.length();
+            m.position.copy(av).add(bv).multiplyScalar(0.5);
+            m.scale.set(1, len, 1);
+            m.quaternion.setFromUnitVectors(up, dv.divideScalar(len));
+          };
+        };
+      const legs = [];
+      for (const dz of dzs) {
+        soft(0, 0.055, dz, W * 0.92, 0.03, 0.04, steel, 0.008, false, ug);
+        soft(0, -railOff, dz, W * 0.92, 0.025, 0.04, steel, 0.008, false, topG);
+        legs.push([dz, dynRod(0.012), dynRod(0.012)]);
+        for (const dx of [-hw, hw]) cyl(dx, 0.02, dz, 0.02, 0.02, 0.03, mats.dark, false, ug).rotation.x = Math.PI / 2;
+      }
+      const piston = dynRod(0.016);
+      const setH = (hh) => {
+        topG.position.y = hh;
+        const top = hh - railOff;
+        for (const [dz, r1, r2] of legs) {
+          r1([-hw, 0.07, dz], [hw, top - 0.01, dz]);
+          r2([hw, 0.07, dz + 0.02], [-hw, top - 0.01, dz + 0.02]);
+        }
+        piston([0, 0.07, 0], [0, top - 0.01, 0.12]);
+      };
+      contact(0, 0, (opened ? W * 2 : W) + 0.06, L + 0.06, ug);
+      tag(null);
+      if (lift) {
+        const { low, high, startsOpen = false } = lift;
+        setH(startsOpen ? high : low);
+        register({
+          id: 'ulisse-lift',
+          kind: 'custom',
+          object: ug,
+          startsOpen,
+          apply: (v) => setH(low + (high - low) * v),
+        });
+      } else setH(h);
+      return topG;
+    };
+    const plate = (x, z, h, to = parent) => {
+      cyl(x, h + 0.006, z, 0.12, 0.12, 0.012, mats.porcelain, false, to);
+      mug(x - 0.19, h, z + 0.05, to);
+    };
+    // Silla plegable acolchada IKEA FRÖSVI (43 × 49 × 78, haya blanca y tejido gris claro).
+    // Mira a −z con rot = 0 (respaldo en +z). A diario se guarda plegada (8 cm de grosor).
+    const foldChair = (x, z, rot) => {
+      tag('salonchair');
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.rotation.y = rot;
+      parent.add(g);
+      const seatF = mats.sofaGrey || mats.beigeWeave;
+      soft(0, 0.46, 0, 0.39, 0.04, 0.37, seatF, 0.018, true, g);
+      soft(0, 0.72, 0.18, 0.39, 0.18, 0.035, seatF, 0.016, true, g);
+      for (const sx of [-0.2, 0.2]) {
+        rod([sx, 0.81, 0.2], [sx, 0.01, -0.2], 0.013, mats.white, g);
+        rod([sx, 0.46, -0.18], [sx, 0.01, 0.21], 0.013, mats.white, g);
+      }
+      tag(null);
+    };
+    const L = tgMed ? 1.1 : 1.0,
+      W = tgMed ? 0.6 : 0.45,
+      dir = tm ? 1 : -1; // hacia dónde mira el sofá
+    // Banco baúl tapizado HOMCOM 61 L beige (101 × 38,5 × 44,5 cm, patas metálicas negras y tirador):
+    // `alongX`, el largo en x; `rotY`, giro opcional.
+    const bench = (x, z, alongX, len = 1.01, dep = 0.385, rotY = 0) => {
+      tag('bench');
+      const w = alongX ? len : dep,
+        d = alongX ? dep : len,
+        f = mats.benchBeige || (mats.benchBeige = Object.assign(fabric('#d7cebe'), { map: melange, bumpScale: 0.006 })),
+        legH = 0.13,
+        boxH = 0.24,
+        lidH = 0.075,
+        bg = new THREE.Group();
+      bg.position.set(x, 0, z);
+      bg.rotation.y = rotY;
+      parent.add(bg);
+      soft(0, legH + boxH / 2, 0, w, boxH, d, f, 0.02, true, bg);
+      soft(0, legH + boxH + lidH / 2, 0, w + 0.01, lidH, d + 0.01, f, 0.032, true, bg);
+      // Tirador de tela en el frente de la tapa
+      soft(0, legH + boxH, -d / 2 - 0.006, 0.035, 0.035, 0.012, f, 0.005, false, bg);
+      for (const sx of [-(w / 2 - 0.05), w / 2 - 0.05])
+        for (const sz of [-(d / 2 - 0.045), d / 2 - 0.045])
+          rod([sx * 0.94, legH + 0.01, sz * 0.9], [sx, 0.005, sz], 0.012, mats.dark, bg);
+      contact(x, z, w + 0.06, d + 0.06);
+      tag(null);
+    };
+    if (va) {
+      // Salón definitivo (10/12/2026): IKEA SALTSJÖBADEN Blekinge blanco (front 3,53, z 4,76–6,61)
+      // + Voleró Ulisse Mediano Roble claro (clicable para subir/bajar) + banco baúl HOMCOM 61 L
+      // (separado 8 cm de la pared para que las cortinas caigan limpias por detrás) + silla FRÖSVI.
+      if (tgBed) {
+        // Cama king size de 161 × 198 abierta (x_local 2,50–4,58, z 4,88–6,49).
+        // Mesa cerrada y baja (30 cm, clicable hasta 66 cm) al norte de la cama (x_local 2,53–3,63, z 4,25–4,85):
+        // deja 55–58 cm libres junto a la tele, 41 cm delante del dorm. 2 y puerta 90° libre.
+        ulisse(3.08, 4.55, W, L, 0.3, false, { low: 0.3, high: 0.66 });
+        bench(4.06, 6.94, true, 1.01, 0.385);
+      } else if (tgOpen) {
+        // Comida con 6 invitados: mesa abierta (110 × 120) a 66 cm (clicable para bajar a 40 cm),
+        // solapando 7 cm el frente del asiento de 46 cm para meter las rodillas cómodamente.
+        // 3 en los 161 cm del SALTSJÖBADEN, 2 en el banco baúl al norte y 1 en FRÖSVI al sur.
+        const cx = front + 0.07 - 0.55,
+          oz = 5.4,
+          topG = ulisse(cx, oz, 1.2, 0.55, 0.66, true, { low: 0.4, high: 0.66, startsOpen: true });
+        for (const dz of [-0.28, 0.06, 0.4]) plate(0.4, dz, 0, topG);
+        for (const dx of [-0.32, 0.02]) plate(dx, -0.46, 0, topG);
+        plate(-0.12, 0.46, 0, topG);
+        bench(cx - 0.06, oz - 0.6 - 0.25, true, 1.01, 0.385);
+        foldChair(cx, oz + 0.6 + 0.25, 0);
+      } else if (tgMeal) {
+        // Comer dos viendo la tele: mesa subida a 64 cm (clicable para bajar a 40 cm)
+        // y arrimada a 5 cm del sofá, tele de 65" de frente y ~93 cm de paso libre.
+        const cx = front - 0.05 - W / 2,
+          topG = ulisse(cx, 5.69, L, W, 0.64, false, { low: 0.4, high: 0.64, startsOpen: true });
+        for (const dz of [-0.26, 0.26]) plate(0.05, dz, 0, topG);
+        bench(4.06, 6.94, true, 1.01, 0.385);
+      } else if (vaTv) {
+        // Tele con invitados (5 personas): 3 en los 161 cm del SALTSJÖBADEN y 2 en el banco baúl de 101 cm
+        // en el rincón de la ventana, girado ligeramente hacia la tele (fuera del giro de la puerta).
+        ulisse(front - 0.12 - W / 2, 5.45, L, W, 0.38, false, { low: 0.38, high: 0.66 });
+        bench(4.08, 6.92, true, 1.01, 0.385, 0.14);
+      } else {
+        // A diario: mesa baja (40 cm, clicable para subir a 66 cm) centrada delante del sofá;
+        // banco baúl bajo la ventana (8 cm separado de la pared para cortinas, puerta 90° libre).
+        ulisse(front - 0.12 - W / 2, 5.69, L, W, 0.4, false, { low: 0.4, high: 0.66 });
+        bench(4.06, 6.94, true, 1.01, 0.385);
+      }
+    } else if (ea) {
+      // Prueba E (10/12/2026): ÄLVDALEN (194 × 82, z 4,66–6,60) + Voleró Ulisse Mediano + banco baúl
+      // HOMCOM 61 L (101 × 38,5 × 44,5 cm) + silla plegable.
+      if (tgBed) {
+        // Cama abierta (135 × 194, x_local 3,23–4,58). Mesa baja bajo la tele (x_local 1,94–2,54 → 69 cm de paso);
+        // banco bajo la ventana, fuera del giro de la puerta.
+        ulisse(2.24, 5.55, L, W, 0.4, false);
+        bench(4.06, 7.01, true, 1.01, 0.385);
+      } else if (tgOpen) {
+        // Mesa abierta (110 × 120) a 62 cm (adaptada al asiento de 42–44,5 cm): tres en el sofá, dos en el
+        // banco baúl de 101 cm en el lado del pasillo y uno en la silla plegable del lado de la entrada.
+        // Paso junto a la tele: 71 cm; puerta de entrada libre (90°).
+        const cx = front - 0.05 - 0.55,
+          oz = 5.45;
+        ulisse(cx, oz, 1.2, 0.55, 0.62, true);
+        for (const dz of [-0.28, 0.06, 0.4]) plate(cx + 0.4, oz + dz, 0.62);
+        for (const dx of [-0.32, 0.02]) plate(cx + dx, oz - 0.46, 0.62);
+        plate(cx - 0.12, oz + 0.46, 0.62);
+        bench(cx - 0.08, oz - 0.6 - 0.25, true, 1.01, 0.385);
+        foldChair(cx - 0.04, oz + 0.6 + 0.25, 0);
+      } else if (tgMeal) {
+        // Comer dos viendo la tele: mesa subida a 59 cm (para el asiento de 42 cm) y arrimada al sofá.
+        const cx = front - 0.05 - W / 2;
+        ulisse(cx, 5.63, L, W, 0.59, false);
+        for (const dz of [-0.24, 0.24]) plate(cx + 0.05, 5.63 + dz, 0.59);
+        bench(4.06, 7.01, true, 1.01, 0.385);
+      } else {
+        // A diario: mesa baja centrada delante del sofá (1,14 m de paso junto a la tele); banco baúl bajo
+        // la ventana dejando el pasillo 100 % libre (y se acerca como reposapiés cuando se quiere).
+        ulisse(front - 0.12 - W / 2, 5.63, L, W, 0.4, false);
+        bench(4.06, 7.01, true, 1.01, 0.385);
+      }
+    } else if (tr) {
+      if (tgBed) {
+        // Cama abierta por el centro del sofá. La mesa, baja y girada, al norte de la cama; el
+        // banco, en el rincón de la ventana.
+        ulisse(3.05, 4.7, W, L, 0.4, false);
+        bench(4.16, 7.0, true);
+      } else if (tgOpen) {
+        // Mesa abierta (110 de ancho × 120 a lo largo del sofá) a 66 cm, a 5 cm del sofá: tres en
+        // el sofá, el banco en el extremo del pasillo y una silla plegable en el de la entrada.
+        // El lado de la tele queda libre para pasar.
+        const cx = front - 0.05 - 0.55,
+          oz = 5.45;
+        ulisse(cx, oz, 1.2, 0.55, 0.66, true);
+        for (const dz of [-0.4, 0, 0.4]) plate(cx + 0.33, oz + dz, 0.66);
+        plate(cx - 0.05, oz - 0.42, 0.66);
+        plate(cx + 0.05, oz + 0.42, 0.66);
+        bench(cx, oz - 0.6 - 0.22, true);
+        foldChair(cx + 0.1, oz + 0.6 + 0.27, 0);
+      } else if (tgMeal) {
+        const cx = front - 0.05 - W / 2;
+        ulisse(cx, 5.98, L, W, 0.63, false);
+        for (const dz of [-0.24, 0.24]) plate(cx + 0.05, 5.98 + dz, 0.63);
+        bench(front - 0.02 - 0.2, 5.03, false);
+      } else {
+        // A diario: el banco delante del asiento del lado del pasillo, de chaise; la mesa, baja,
+        // delante de los otros dos.
+        ulisse(front - 0.05 - W / 2, 5.98, L, W, 0.4, false);
+        bench(front - 0.02 - 0.2, 5.03, false);
+      }
+    } else if (tm) {
+      // Sofá en la pared de la toma: asientos de z 4,41 a 5,71 y chaise de 5,71 a 6,51. La mesa
+      // mediana cabe en el hueco entre los asientos y la chaise, lejos de la puerta.
+      const cz = 5.06;
+      if (tgBed) {
+        // Recogida y baja contra la pared del baño, bajo la tele: quedan 50 cm hasta la cama.
+        // Bajo la ventana no puede ir: cierra el paso desde la entrada.
+        ulisse(4.53 - 0.02 - W / 2, 5.4, L, W, 0.4, false);
+      } else if (tgOpen) {
+        // Abierta (110 × 120, el lado de 120 a lo largo del sofá) a 66 cm: dos en el sofá, uno en
+        // el borde de la chaise y dos sillas plegables en el extremo de las habitaciones.
+        const cx = front + 0.05 + 0.55,
+          oz = 5.1;
+        ulisse(cx, oz, 1.2, 0.55, 0.66, true);
+        for (const dz of [-0.3, 0.25]) plate(cx - 0.33, oz + dz, 0.66);
+        plate(cx - 0.05, oz + 0.42, 0.66);
+        for (const dx of [-0.27, 0.27]) {
+          plate(cx + dx, oz - 0.42, 0.66);
+          foldChair(cx + dx, oz - 0.6 - 0.27, Math.PI);
+        }
+      } else if (tgMeal) {
+        const cx = front + 0.05 + W / 2;
+        ulisse(cx, cz, L, W, 0.63, false);
+        for (const dz of [-0.24, 0.24]) plate(cx - 0.05, cz + dz, 0.63);
+      } else ulisse(front + 0.15 + W / 2, cz, L, W, 0.4, false);
+    } else if (tgBed) ulisse(1.97 + 0.03 + W / 2, 5.2, L, W, 0.4, false);
+    else if (tgOpen) {
+      // Abierta y a 66 cm, pegada al frente del sofá: dos en el sofá, uno en el borde de la
+      // chaise y dos sillas plegables del lado de la tele.
+      const cx = front - 0.05 - W,
+        cz = 6.15;
+      ulisse(cx, cz, L, W, 0.66, true);
+      for (const dz of [-0.26, 0.26]) {
+        plate(cx + W - 0.2, cz + dz, 0.66);
+        plate(cx - W + 0.2, cz + dz, 0.66);
+        foldChair(cx - W - 0.27, cz + dz, -Math.PI / 2);
+      }
+      plate(cx + 0.1, cz - L / 2 + 0.17, 0.66);
+    } else if (tgMeal) {
+      // Subida a 63 cm y arrimada a 5 cm del frente del sofá: dos cubiertos, la tele de frente.
+      const cx = front - 0.05 - W / 2;
+      ulisse(cx, 6.15, L, W, 0.63, false);
+      for (const dz of [-0.24, 0.24]) plate(cx + 0.05, 6.15 + dz, 0.63);
+    } else ulisse(front - 0.15 - W / 2, tgMed ? 6.15 : 6.09, L, W, 0.4, false);
+  } else if (mealTv) {
+    // Mesa cerrada (80 × 70) a 3,5 cm del frente del sofá, centrada con la tele; dos cubiertos
+    // en el lado del sofá (40 cm por persona). Las sillas no se mueven.
+    const mx = front - 0.035 - 0.35;
+    table(mx, tvZ, 0.8);
+    for (const dz of [-0.2, 0.2]) setting(mx + 0.17, tvZ + dz, -0.19, 0.02);
+    vihalsChair(2.27, tvZ - 0.68, Math.PI);
+    vihalsChair(2.27, tvZ + 0.68, 0);
+  } else if (guests) {
     // Invitados: mesa extendida a 120 cm y arrimada al sofá, que hace de banco; dos sillas
     // enfrente. Cinco personas; detrás de las sillas quedan 33 cm hasta la pared (medido en el modelo el 05/12/2026): con gente sentada no se pasa.
     // Con el ÄLVDALEN ('alvinv') todo va 22 cm más cerca de la pared del baño: quedan 57 cm.
-    const gs = alvGuests ? 0.22 : 0,
-      gz = alvGuests ? 5.63 : sC;
+    const gs = alvGuests ? 0.22 : nalGuests ? 0.19 : 0,
+      gz = alvGuests ? 5.63 : nalGuests ? sofaZ : sC;
     table(3.17 + gs, gz, 1.2);
     for (const dz of [-0.4, 0, 0.4]) setting(3.34 + gs, gz + dz, -0.02, 0.17);
     for (const dz of [-0.3, 0.3]) {
@@ -929,26 +1596,28 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
   } else {
     // Resto de usos: mesa cerrada (80 × 70) contra la pared, bajo la tele, con dos sillas
     // enfrentadas. Con el sofá cerrado quedan 112 cm de paso; con el arrastre abierto, 58.
-    table(2.27, sofaZ, 0.8);
-    // Solo en 'tvfull' una silla pasa al hueco entre la mesa y el paso, girada hacia la pantalla
-    // (sexto asiento, de lado). Con los pufs delante del sofá esa silla cortaría el paso.
-    if (tvFull) vihalsChair(2.88, 4.72, 2.2);
-    else vihalsChair(2.27, sofaZ - 0.68, Math.PI);
-    vihalsChair(2.27, sofaZ + 0.68, 0);
-    if (layout === 'daily') {
-      setting(2.27, sofaZ - 0.24, 0.17, 0.05);
-      setting(2.27, sofaZ + 0.24, -0.17, -0.05);
+    table(2.27, tvZ, 0.8);
+    // Hasta el 07/12/2026, en 'tvfull' una silla iba girada en el borde del paso como sexto
+    // asiento: veía la pantalla a 46° de lado y a 1,3 m. Se quita; las sillas se quedan en la mesa.
+    vihalsChair(2.27, tvZ - 0.68, Math.PI);
+    vihalsChair(2.27, tvZ + 0.68, 0);
+    if (layout === 'daily' || layout === 'nal' || layout === 'alv') {
+      setting(2.27, tvZ - 0.24, 0.17, 0.05);
+      setting(2.27, tvZ + 0.24, -0.17, -0.05);
     }
   }
 
   // Alfombra IKEA LOHALS de yute, 160 × 230: entre la mesa y el sofá, con las patas delanteras
-  // del sofá encima.
+  // del sofá encima. En la distribución definitiva (`va`) acaba en z 6,50 para que la hoja de la
+  // puerta de entrada (barrido z 6,51–7,35) no roce nunca con el yute.
   tag('rug');
-  if (island) soft(2.825, 0.006, tvZ, 1.6, 0.012, 2.3, mats.jute, 0.004, false);
+  if (va) soft(3.12, 0.006, 5.35, 1.6, 0.012, 2.3, mats.jute, 0.004, false);
+  else if (tm) soft(3.04, 0.006, 5.4, 1.6, 0.012, 2.3, mats.jute, 0.004, false);
+  else if (island) soft(2.825, 0.006, tvZ, 1.6, 0.012, 2.3, mats.jute, 0.004, false);
   else soft(3.45, 0.006, sofaZ, 1.6, 0.012, 2.3, mats.jute, 0.004, false);
   // Dos fundas DYTÅG de lino sin blanquear (50 × 50) sobre el sofá, un tono por debajo de la
   // tapicería. No con el sofá abierto en cama.
-  if (!bed && !island && !alvWall) {
+  if (!bed && !island && !alvWall && !nal && !ch) {
     tag('cushions');
     [-0.55, 0.55].forEach((dz, i) => {
       const c = soft(4.14, 0.74, sC + dz, 0.13, 0.46, 0.46, mats.linenRaw, 0.07, false);
@@ -956,15 +1625,24 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     });
   }
   tag(null);
-  if (island) {
+  {
     // Perchero de pared IKEA HÖVOLM de roble (57 cm, 6 pomos) a 1,70 m en la pared de la tele,
-    // entre la tele y la esquina de la entrada: los abrigos cuelgan sin tapar el cuadro eléctrico
-    // ni el telefonillo, que están en la pared de la puerta.
+    // entre la tele y la esquina de la entrada, detrás de la puerta abierta: los abrigos cuelgan
+    // sin tapar el cuadro eléctrico ni el telefonillo, que están en la pared de la puerta. Con el
+    // sofá exento hay más pared libre; en la distribución de siempre va pegado a la esquina y las
+    // prendas quedan por encima de la silla y del zapatero (93 cm).
+    const rz = island ? 6.62 : big || va ? 6.92 : 6.75;
     tag('coatrack');
-    soft(1.925, 1.7, 6.62, 0.05, 0.05, 0.57, mats.oakLeg, 0.01, false);
-    for (let k = 0; k < 6; k++) cyl(1.965, 1.7, 6.62 - 0.235 + k * 0.094, 0.014, 0.014, 0.035, mats.oakLeg, false).rotation.z = Math.PI / 2;
-    soft(1.985, 1.3, 6.48, 0.09, 0.78, 0.2, mats.moss, 0.03, false);
-    soft(1.985, 1.33, 6.74, 0.09, 0.72, 0.18, mats.linenRaw, 0.03, false);
+    soft(1.925, 1.7, rz, 0.05, 0.05, 0.57, mats.oakLeg, 0.01, false);
+    for (let k = 0; k < 6; k++) cyl(1.965, 1.7, rz - 0.235 + k * 0.094, 0.014, 0.014, 0.035, mats.oakLeg, false).rotation.z = Math.PI / 2;
+    if (island) {
+      soft(1.985, 1.3, 6.48, 0.09, 0.78, 0.2, mats.moss, 0.03, false);
+      soft(1.985, 1.33, 6.74, 0.09, 0.72, 0.18, mats.linenRaw, 0.03, false);
+    } else {
+      // Con la tele de 75" o en 'va' el perchero va pegado a la esquina (z 6,92), bien lejos de la tele y del BESTÅ.
+      soft(1.985, 1.38, rz - (big ? 0.2 : 0.14), 0.09, 0.62, 0.2, mats.moss, 0.03, false);
+      soft(1.985, 1.4, rz + (big ? -0.01 : 0.1), 0.09, 0.58, 0.18, mats.linenRaw, 0.03, false);
+    }
     tag(null);
   }
   {
@@ -984,12 +1662,9 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     });
     soft(2.195, 0.03, 6.945, 0.45, 0.05, 0.006, mats.dark, 0.002, false);
     tag(null);
-    // Rincón de red, encima del zapatero (atrezo, sin producto): router de pie y, a su lado, el
-    // miniordenador que hace de servidor, unidos por un cable de red. Queda junto a la entrada, al
-    // aire y a 93 cm del suelo. El router es genérico (no se sabe cuál dará la operadora): caja
-    // gris antracita con frente brillante, fila de pilotos verdes, ranuras de ventilación y dos
-    // antenas. Dónde entra la fibra en el piso está sin comprobar.
-    {
+    // Rincón de red encima del zapatero solo en las propuestas antiguas; en 'va' va oculto dentro
+    // del módulo central del mueble volado BESTÅ 180 bajo la tele, dejando el zapatero despejado.
+    if (!va) {
       const plastic = (color, roughness) => new THREE.MeshStandardMaterial({ color, roughness }),
         shell = plastic('#3a3d42', 0.55),
         gloss = plastic('#15171a', 0.12),
@@ -1030,11 +1705,17 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     }
   }
   at(0, 0);
-  // Cortinas IKEA DYTÅG de lino, del techo al suelo a los lados de la ventana del salón (hueco
-  // de 3,55 a 4,175; la pared del sofá queda 17 cm a la derecha).
+  // Cortinas IKEA DYTÅG de lino con barra de madera a 2,37 m, enmarcando la ventana del salón
+  // (hueco 3,55–4,175) sin tapar el interruptor de la luz (x 3,41) ni chocar con el banco (z ≤ 7,14).
   tag('curtains');
-  curtain(3.36, 7.2, 0.36, 2.3);
-  curtain(4.27, 7.2, 0.15, 2.3);
+  const cRod = rod([3.45, 2.37, 7.185], [4.335, 2.37, 7.185], 0.01, mats.oakLeg);
+  cRod.userData.ceilingHung = true;
+  for (const bx of [3.48, 4.31]) {
+    const br = rod([bx, 2.37, 7.23], [bx, 2.37, 7.185], 0.008, mats.dark);
+    br.userData.ceilingHung = true;
+  }
+  curtain(3.56, 7.185, 0.2, 2.32);
+  curtain(4.215, 7.185, 0.23, 2.32);
   // Espejo IKEA NISSEDAL, blanco, 65 × 150, en la pared de enfrente de la ventana, al fondo del
   // salón donde empieza el pasillo (tramo libre de 1,45 entre las puertas del dormitorio 2 y la
   // cocina): se ve desde la ventana y el sofá, la refleja y lleva su luz hacia el pasillo.
@@ -1146,7 +1827,7 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
   // con pistones (bisagra en la cabeza) y al pulsarla sube con el colchón.
   // 135 × 190 → 197 × 142 cm; 160 × 200 → 207 × 167 cm. En local: largo en x, cabeza en +x.
   // `backCushions`: dos cojines de 65 × 65 de pie contra la pared, como respaldo.
-  const tjalle = ({ x, z, rot = 0, L, W, id, bedTag, mattressTag, backCushions = false, skirt = true }) => {
+  const tjalle = ({ x, z, rot = 0, L, W, id, bedTag, mattressTag, backCushions = false, skirt = false, boxMat = mats.ikeaWhite }) => {
     const g = new THREE.Group(),
       ml = L - 0.07,
       mw = W - 0.07;
@@ -1155,9 +1836,9 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     parent.add(g);
     tag(bedTag);
     for (const sz of [-1, 1])
-      soft(0, 0.205, sz * (W / 2 - 0.0175), L, 0.41, 0.035, mats.bomstad, 0.01, false, g);
+      soft(0, 0.205, sz * (W / 2 - 0.0175), L, 0.41, 0.035, boxMat, 0.01, false, g);
     for (const sx of [-1, 1])
-      soft(sx * (L / 2 - 0.0175), 0.205, 0, 0.035, 0.41, mw, mats.bomstad, 0.01, false, g);
+      soft(sx * (L / 2 - 0.0175), 0.205, 0, 0.035, 0.41, mw, boxMat, 0.01, false, g);
     soft(0, 0.03, 0, ml, 0.02, mw, mats.lining, 0.004, false, g);
     for (const sz of [-1, 1])
       soft(0, 0.2, sz * (mw / 2 - 0.003), ml, 0.36, 0.006, mats.lining, 0.002, false, g);
@@ -1354,25 +2035,46 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     // mesa abatible NORBERG y silla plegable FRÖSVI que en el dormitorio 2. Recogidas, todo el
     // lado del balcón queda libre; la silla plegada se apoya en la pared del balcón.
     if (fixedDesk) {
-      // Escritorio IKEA TONSTAD, chapa de roble: 75 × 60 × 75 cm, un cajón centrado de 39 × 40 por
-      // dentro (cabe un portátil de 15") y cuatro patas; sin trasera, así que el enchufe doble de
-      // abajo queda accesible y el de 0,85 asoma 6 cm por encima del tablero. Pegado a la cama
-      // (7 cm), hace de mesilla de ese lado: de z 0,18 a 0,93, bajo el aplique.
-      const dz = z0 - 0.07 - 0.375,
-        dx = 0.32;
+      // Escritorio compacto IKEA MICKE blanco (73 × 50 × 75 cm, 49,99 €): cajón ancho de 62 × 36
+      // para el portátil y cosas de mesilla; panel lateral en el lado del balcón y pata metálica
+      // blanca en el lado de la cama. Sin trasera para dejar accesibles los enchufes.
+      const dz = z0 - 0.07 - 0.365,
+        dx = 0.27;
       tag('bed1desk');
-      soft(dx, 0.735, dz, 0.6, 0.03, 0.75, mats.oak, 0.012, true);
-      for (const sx of [-0.28, 0.28]) soft(dx + sx, 0.68, dz, 0.02, 0.08, 0.66, mats.oak, 0.004, false);
-      for (const sz of [-0.355, 0.355]) soft(dx, 0.68, dz + sz, 0.54, 0.08, 0.02, mats.oak, 0.004, false);
-      soft(dx + 0.292, 0.682, dz, 0.008, 0.066, 0.42, mats.oakLeg, 0.003, false);
-      for (const sx of [-0.27, 0.27])
-        for (const sz of [-0.345, 0.345]) cyl(dx + sx, 0.36, dz + sz, 0.024, 0.02, 0.72, mats.oakLeg, false);
-      contact(dx, dz, 0.66, 0.8);
+      soft(dx, 0.735, dz, 0.5, 0.03, 0.73, mats.ikeaWhite, 0.006, true);
+      // Cajón ancho frontal (64 cm) con ranura tirador arriba
+      soft(dx + 0.02, 0.665, dz, 0.44, 0.1, 0.65, mats.ikeaWhite, 0.004, false);
+      soft(dx + 0.242, 0.665, dz, 0.006, 0.095, 0.64, mats.ikeaWhite, 0.003, false);
+      soft(dx + 0.244, 0.71, dz, 0.006, 0.01, 0.62, mats.dark, 0.002, false);
+      // Costado lleno de tablero blanco en el lado del balcón (−z) y pata tubular blanca en el lado cama (+z)
+      soft(dx, 0.36, dz - 0.35, 0.48, 0.72, 0.03, mats.ikeaWhite, 0.004, true);
+      for (const sx of [-0.22, 0.22]) soft(dx + sx, 0.36, dz + 0.345, 0.028, 0.72, 0.028, mats.ikeaWhite, 0.004, false);
+      soft(dx, 0.02, dz + 0.345, 0.46, 0.024, 0.028, mats.ikeaWhite, 0.004, false);
+      contact(dx, dz, 0.56, 0.78);
       // Atrezo: portátil cerrado y una taza.
-      soft(dx - 0.02, 0.76, dz - 0.08, 0.23, 0.016, 0.33, mats.metal, 0.006, false);
-      cyl(dx - 0.14, 0.795, dz + 0.24, 0.04, 0.035, 0.09, mats.porcelain, false);
-      // Silla IKEA BERGMUND (la misma que en el salón), recogida bajo el escritorio.
-      vihalsChair(dx + 0.37, dz, Math.PI / 2, 'bed1chair');
+      soft(dx - 0.02, 0.76, dz - 0.06, 0.23, 0.016, 0.33, mats.metal, 0.006, false);
+      cyl(dx - 0.12, 0.795, dz + 0.22, 0.04, 0.035, 0.09, mats.porcelain, false);
+      // Silla giratoria IKEA ELDBERGET / MALSKÄR beige/blanco (49 €): compacta, altura regulable y ruedas.
+      tag('bed1chair');
+      {
+        const cg = new THREE.Group(),
+          shell = mats.eldberget || (mats.eldberget = fabric('#d7cebe'));
+        cg.position.set(dx + 0.38, 0, dz);
+        cg.rotation.y = Math.PI / 2;
+        cg.userData.seat = { kind: 'chair' };
+        parent.add(cg);
+        for (let k = 0; k < 5; k++) {
+          const a = (k / 5) * Math.PI * 2 + 0.2,
+            ex = Math.sin(a) * 0.26,
+            ez = Math.cos(a) * 0.26;
+          rod([0, 0.11, 0], [ex, 0.065, ez], 0.014, mats.ikeaWhite, cg);
+          cyl(ex, 0.028, ez, 0.026, 0.026, 0.04, mats.dark, false, cg).rotation.z = Math.PI / 2;
+        }
+        cyl(0, 0.26, 0, 0.022, 0.026, 0.32, mats.ikeaWhite, false, cg);
+        soft(0, 0.44, 0, 0.44, 0.045, 0.42, shell, 0.02, true, cg);
+        const br = soft(0, 0.66, 0.19, 0.43, 0.36, 0.04, shell, 0.025, true, cg);
+        br.rotation.x = 0.14;
+      }
       tag(null);
       if (dresser) {
         // Cómoda IKEA STORKLINTA de 3 cajones, efecto roble: 70 × 50 × 75 cm (cajones de 61 × 40
@@ -1627,6 +2329,27 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     soft(-0.03, 0.235, 0.16, 0.38, 0.04, 0.26, mats.sofaGrey, 0.015, false, drawer);
     soft(0, H / 2, 0, D, H, W, mats.ikeaWhite, 0.01, true, G).visible = false;
     contact(0, 0, D + 0.1, W + 0.1, G);
+    // Dos puertas abatibles FORSAND blancas (50 × 229 + 25 × 229 cm) clicables en el 3D:
+    // cierran completamente el armario PAX 75 × 60 × 236 para el alquiler y se abren hacia el pasillo.
+    [
+      { k: 0, w: 0.494, hingeZ: -W / 2 + 0.002, dir: 1, openSign: -1 },
+      { k: 1, w: 0.246, hingeZ: W / 2 - 0.002, dir: -1, openSign: 1 },
+    ].forEach(({ k, w, hingeZ, dir, openSign }) => {
+      const dp = new THREE.Group();
+      dp.position.set(front - 0.01, 0.03 + 2.294 / 2, hingeZ);
+      G.add(dp);
+      soft(0, 0, dir * (w / 2), 0.018, 2.294, w, mats.ikeaWhite, 0.003, false, dp);
+      // Tirador vertical discreto en el canto de encuentro
+      soft(-0.016, -0.05, dir * (w - 0.03), 0.012, 0.16, 0.012, mats.alu, 0.004, false, dp);
+      register({
+        id: `bed2-pax-door-${k}`,
+        kind: 'custom',
+        object: dp,
+        apply: (v) => {
+          dp.rotation.y = openSign * 1.65 * v;
+        },
+      });
+    });
     tag(null);
     register({ id: 'bed2-drawers', kind: 'slide', object: drawer, axis: 'x', distance: -0.36 });
   };

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { furnish, bakeTexture } from './decor.mjs?v=620c2ea7b99c'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
+import { furnish, bakeTexture } from './decor.mjs?v=71adedc1e5e7'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
 // Techo: 2,445–2,485 medido en salón y dormitorios (02/12/2026); la cocina baja a 2,335.
 const CEIL = 2.46;
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
@@ -20,8 +20,8 @@ const defaults = {
   palette: 'existing',
   furniture: true,
   labels: true,
-  livingLayout: 'daily',
-  bed1Layout: 'desk',
+  livingLayout: 'va',
+  bed1Layout: 'desknight',
   measured: {},
 };
 let saved = {};
@@ -33,31 +33,99 @@ const state = { ...defaults, ...saved };
 // lateral y la ficha que aparece al pulsar un mueble en 3D; decor.mjs etiqueta cada malla con `id`.
 const PRODUCTS = [
   {
-    id: 'sofa',
-    name: 'Sofá cama SALTSJÖBADEN, 2 plazas, Vittangi beige claro',
+    id: 'sofasalt',
+    name: 'Sofá cama SALTSJÖBADEN, Blekinge blanco (185 cm, 161 entre brazos)',
     seller: 'IKEA',
     price: 699,
-    dims: '185 × 105 cm · asiento a 46 · cama 161 × 198',
-    note: 'Desde el borde del paso hacia la ventana; en el rincón queda la lámpara. Abierto como cama llega a la mesa: separarla unos centímetros. Entrega de sofás por 19,90 € hasta el 06/01/2027.',
-    url: 'https://www.ikea.com/es/es/p/saltsjobaden-sofa-cama-2-plazas-vittangi-beige-claro-blanco-s59621432/',
+    dims: '185 × 105 × 100 cm · brazos rectos de 13 cm (161 cm libres entre brazos) · asiento a 46 cm con muelles ensacados · abierto ~208 cm · cama king de 161 × 198 cm · almacenaje bajo la cama',
+    note: 'Decisión final del salón (10/12/2026; 4,3/5 con 24 reseñas). Ahorra 480 € frente a los sofás italianos de 1.179 € manteniendo todo lo importante: brazos reales de 13 cm, 161 cm útiles entre brazos (3 adultos sentados), asiento alto de 46 cm y respaldo de 100 cm (cómodo para 1,85 m), muelles ensacados + espuma 30 kg/m³, patas de madera maciza, cama de 161 × 198 cm con almacenaje integrado y funda 100 % algodón desenfundable y lavable a máquina (mismo precio en Vittangi beige claro/blanco, ref. 596.214.32; funda recambiable a Gunnared beige en el futuro). Entrega IKEA en 4 bultos ≤ 37 kg con subida a la estancia (19,90 € en promo hasta 6 ene; 49–59 € tarifa estándar), 10 años de garantía, 365 días de devolución y se puede probar en cualquier IKEA de Madrid. Puerta de entrada libre (90°) en los cinco modos.',
+    url: 'https://www.ikea.com/es/es/p/saltsjobaden-sofa-cama-2-plazas-blekinge-blanco-s59578589/',
+  },
+  {
+    id: 'ulisse',
+    name: 'Mesa de centro elevable y extensible Voleró Ulisse Mediano, Roble claro',
+    seller: 'Amazon',
+    price: 469,
+    dims: '110 × 60 cm cerrada → 110 × 120 cm abierta · altura continua 27–76 cm con pistón de gas · 43 kg · 4 ruedas (2 con freno)',
+    note: 'Decisión final (10/12/2026; 4,7/5 con 128 opiniones). Sustituye a la mesa fija bajo la tele, las dos sillas BERGMUND, las mesitas nido y las bandejas: sirve de mesa de centro baja (40 cm), mesa para comer dos viendo la tele (64 cm) y mesa de comedor para 6 (110 × 120 a 66 cm). En el 3D puedes subirla y bajarla pulsando sobre ella. Acabado Roble claro a juego con el suelo, zapatero y perchero (alternativa en Blanco lacado en stock a 419 €, ASIN B0CVL3H6PH). Llega montada a pie de calle (subir entre dos).',
+    url: 'https://www.amazon.es/dp/B0DHXLQCMF',
+  },
+  {
+    id: 'bench',
+    name: 'Banco baúl tapizado HOMCOM 61 L, tela efecto lino beige',
+    seller: 'Amazon',
+    price: 82.63,
+    dims: '101 × 38,5 × 44,5 cm · baúl interior 92 × 30 × 22 cm (61 L) · carga máx. 150 kg',
+    note: 'Decisión final (10/12/2026; 4,7/5 con 183 opiniones, en stock). Triple función: guarda la ropa de cama del salón (61 L), sirve de reposapiés móvil o asiento para 2 invitados viendo la tele en el rincón de la ventana (fuera del giro de la puerta), y sienta cómodamente a 2 adultos a cenar (50 cm por persona).',
+    url: 'https://www.amazon.es/dp/B0FHW84G4N',
+  },
+  {
+    id: 'salonchair',
+    name: 'Silla plegable acolchada FRÖSVI, blanco / Knisa gris claro',
+    seller: 'IKEA',
+    price: 29.99,
+    dims: '43 × 49 × 78 cm · asiento a 48 · plegada 88 × 8 cm',
+    note: 'Sexta plaza para comidas con invitados (en el lado sur de la mesa, fuera del giro de la puerta). Plegada mide 8 cm y se guarda dentro del armario empotrado del dormitorio 1.',
+    url: 'https://www.ikea.com/es/es/p/frosvi-silla-plegable-blanco-knisa-gris-claro-20534332/',
+  },
+  {
+    id: 'sofa3',
+    name: 'Sofá cama ÄLVDALEN de 3 plazas, Knisa beige grisáceo (alternativa económica)',
+    seller: 'IKEA',
+    price: 349,
+    dims: '194 × 82 × 81 cm · asiento a 42, sin brazos · abierto 135 · cama 135 × 194 · arcón',
+    note: 'Alternativa económica si se renuncia a brazos y se acepta el asiento bajo de 42 cm tras probarlo en tienda.',
+    url: 'https://www.ikea.com/es/es/p/alvdalen-sofa-cama-3-plazas-knisa-beige-grisaceo-50530648/',
+    optional: true,
+  },
+  {
+    id: 'sofatg',
+    name: 'Sofá cama con chaise longue TEGLHUSE (descartado)',
+    seller: 'JYSK',
+    price: 500,
+    dims: '220 × 84/152 × 83 cm',
+    note: 'Descartado: la chaise fija empuja la mesa contra la puerta de entrada.',
+    url: 'https://jysk.es/salon/sofas-cama/sofa-cama-chaise-longue-teglhuse-tela-gris',
+    optional: true,
+  },
+  {
+    id: 'sofatr',
+    name: 'Sofá cama apertura italiana Shiito FREE (alternativa)',
+    seller: 'Shiito',
+    price: 745.21,
+    dims: '202 × 100 × 109 cm · asiento a 48 · abierto 212 · cama 140 × 190 × 12 cm',
+    note: 'Alternativa intermedia (745,21 € + 75,99 € subida = 821,20 €, sin montaje; 158 cm entre brazos).',
+    url: 'https://www.shiito.com/sofa-cama-italiano-3-plazas-tapizado-en-tela-con-colchon-de-12-cm-free',
+    optional: true,
+  },
+  {
+    id: 'cushions',
+    name: 'Fundas de cojín DYTÅG, lino sin blanquear, 50 × 50',
+    seller: 'IKEA',
+    price: 14.99,
+    qty: 2,
+    dims: '50 × 50 cm · rellenos aparte',
+    note: 'Dos cojines de lino natural sin blanquear que aportan calidez y textura sobre la funda de algodón blanco crudo del SALTSJÖBADEN.',
+    url: 'https://www.ikea.com/es/es/p/dytag-funda-cojin-sin-blanquear-20625445/',
   },
   {
     id: 'table',
-    name: 'Mesa extensible TONSTAD, chapa de roble',
+    name: 'Mesa extensible TONSTAD, chapa de roble (sustituida)',
     seller: 'IKEA',
     price: 199,
     dims: '70 × 80 → 120 cm · 75 de alto',
     url: 'https://www.ikea.com/es/es/p/tonstad-mesa-extensible-chapa-roble-10562504/',
+    optional: true,
   },
   {
     id: 'chair',
-    name: 'Silla BERGMUND, efecto roble / Hallarp beige',
+    name: 'Silla BERGMUND, efecto roble / Hallarp beige (sustituida)',
     seller: 'IKEA',
     price: 85,
     qty: 2,
-    dims: '52 × 59 × 95 cm · asiento a 51 (52 × 41)',
-    note: 'Toda tapizada, con respaldo alto y apoyo lumbar: la más cómoda para sobremesas. Funda lavable.',
+    dims: '52 × 59 × 95 cm',
     url: 'https://www.ikea.com/es/es/p/bergmund-silla-efecto-roble-hallarp-beige-s39388081/',
+    optional: true,
   },
   {
     id: 'rug',
@@ -87,25 +155,6 @@ const PRODUCTS = [
     url: 'https://www.ikea.com/es/es/p/nissedal-espejo-blanco-10320317/',
   },
   {
-    id: 'floorlamp',
-    name: 'Lámpara de pie LAUTERS, fresno / blanco',
-    seller: 'IKEA',
-    price: 59.99,
-    dims: 'De 119 a 151 cm · pantalla de 37 · pie de 62',
-    note: 'En el rincón entre el sofá y la ventana.',
-    url: 'https://www.ikea.com/es/es/p/lauters-lampara-pie-fresno-blanco-30405042/',
-  },
-  {
-    id: 'cushions',
-    name: 'Fundas de cojín DYTÅG, lino sin blanquear, 50 × 50',
-    seller: 'IKEA',
-    price: 14.99,
-    qty: 2,
-    dims: '50 × 50 cm · rellenos aparte',
-    note: 'Dos, del mismo tono que el sofá un poco más oscuro.',
-    url: 'https://www.ikea.com/es/es/p/dytag-funda-cojin-sin-blanquear-20625445/',
-  },
-  {
     id: 'pendant',
     name: 'Lámpara de techo NARRKOLV, ratán, Ø56',
     seller: 'IKEA',
@@ -116,13 +165,23 @@ const PRODUCTS = [
     optional: true,
   },
   {
+    id: 'coffeetable',
+    name: 'Mesitas nido SONGMICS, juego de 2 (sustituidas)',
+    seller: 'Amazon',
+    price: 29.99,
+    dims: 'Ø45 × 50 y Ø34,5 × 35,5 cm',
+    url: 'https://www.amazon.es/dp/B077XGF7YL',
+    optional: true,
+  },
+  {
     id: 'pouf',
-    name: 'Puf FÖRLUNDA con almacenaje, beige',
+    name: 'Puf FÖRLUNDA con almacenaje, beige (sustituidos)',
     seller: 'IKEA',
     price: 49,
     qty: 2,
     dims: 'Ø44 × 41 cm',
     url: 'https://www.ikea.com/es/es/p/forlunda-puf-con-almacenaje-vissle-beige-30552764/',
+    optional: true,
   },
   {
     id: 'shoe',
@@ -134,41 +193,69 @@ const PRODUCTS = [
     url: 'https://www.ikea.com/es/es/p/bissa-zapatero-2-compartimentos-efecto-roble-70530218/',
   },
   {
-    id: 'sofa3',
-    name: 'Sofá cama ÄLVDALEN de 3 plazas, Knisa beige grisáceo',
-    seller: 'IKEA',
-    price: 349,
-    dims: '194 × 82 × 81 cm · asiento a 42 · cama de 135 × 194 · abierto, 135 cm de fondo',
-    note: 'Alternativa al SALTSJÖBADEN: 23 cm menos de fondo, sin brazos, con arcón bajo el asiento. Abierto ocupa 135 cm, no 198. En las distribuciones «con el ÄLVDALEN» y «sofá exento».',
-    url: 'https://www.ikea.com/es/es/p/alvdalen-sofa-cama-3-plazas-knisa-beige-grisaceo-50530648/',
-    optional: true,
-  },
-  {
     id: 'coatrack',
     name: 'Perchero de pared HÖVOLM, roble, 6 pomos',
     seller: 'IKEA',
     price: 19.99,
     dims: '57 × 5 × 5 cm',
-    note: 'Solo en «Tu idea: sofá exento»: en la pared de la tele, junto a la entrada, sin tapar el cuadro eléctrico.',
+    note: 'En la pared de la tele, junto a la entrada, detrás de la puerta abierta y sin tapar el cuadro eléctrico. Pegado a la esquina, a 14 cm de la tele; los abrigos, en los pomos del lado de la tele.',
     url: 'https://www.ikea.com/es/es/p/hovolm-perchero-con-6-pomos-roble-10500059/',
+  },
+  {
+    id: 'tray',
+    name: 'Bandeja de cama RESGODS, bambú (sustituidas)',
+    seller: 'IKEA',
+    price: 14.99,
+    qty: 2,
+    dims: '52 × 29 × 25,5 cm · patas plegables',
+    url: 'https://www.ikea.com/es/es/p/resgods-bandeja-cama-bambu-30444468/',
     optional: true,
   },
   {
     id: 'tv',
-    name: 'Tele Hisense 65U7S Pro, 65" Mini LED',
+    name: 'Tele TCL 65Q6C, 65" QD-Mini LED (Google TV, 144 Hz, Onkyo 2.1)',
     seller: 'Amazon',
-    price: 729,
-    dims: '144,6 × 83,7 × 5,2 cm · 19,6 kg · VESA 400 × 300',
-    note: 'A 2–2,2 m del sofá llena unos 36–39° de la vista, lo recomendado para cine.',
-    url: 'https://www.amazon.es/dp/B0GT2HY84T',
+    price: 599,
+    dims: '144,4 × 83,2 × 5,6 cm · ~18 kg · VESA 300 × 300 · Google TV nativo · 144 Hz VRR · Onkyo 2.1',
+    note: 'Decisión 10/12/2026 (4,5/5 con 1.700+ reseñas). Ahorra 676 € frente a la Hisense 75" y pasa a Google TV nativo (libertad total para instalar apps/APKs). A 2,17 m del sofá llena 33° de campo visual (+69 % de superficie frente a una 50"), tapa la toma de la pared al 100 %, baja a altura ergonómica (borde inferior 85 cm, centro 1,27 m) y sube fácil por la escalera del 2.º. Alternativa gama alta en 65" con 1.152 zonas y sonido Bang & Olufsen: TCL 65C7L (929 €, B0GVSMZR1J).',
+    url: 'https://www.amazon.es/dp/B0DXQ27X44',
+  },
+  {
+    id: 'tvunit',
+    name: 'Mueble volado TV BESTÅ 180 × 22 × 38, blanco / BJÖRKÖVIKEN palillería roble',
+    seller: 'IKEA',
+    price: 225,
+    dims: '180 × 22 × 38 cm · 3 módulos de 56 × 18 × 34 cm útiles · colgado a 25 cm del suelo (rieles y puertas push-open incluidos)',
+    note: 'Decisión 10/12/2026 (rebajado de 240 € a 225 €). Sobresale 18 cm simétricos a cada lado de la tele de 65" (proporción arquitectónica ideal) con solo 22 cm de fondo. En el 3D sus 3 puertas se abren al pulsarlas: el módulo central aloja el router de pie, el mini-PC y la regleta (despejando el zapatero BISSA); los laterales llevan balda interior. Alternativas más baratas del mismo fondo: BESTÅ 180 × 22 × 38 blanco liso Lappviken (135 €, s19612081) o BESTÅ 120 × 22 × 40 blanco con tapa roble (115 €, s29440975).',
+    url: 'https://www.ikea.com/es/es/p/besta-combinacion-almacenaje-pared-blanco-bjorkoviken-chapa-roble-s49623158/',
   },
   {
     id: 'mount',
     name: "Soporte Vogel's TVM 5405",
     seller: 'Amazon',
-    price: 59.99,
-    dims: 'Fijo, a 1,5 cm de la pared',
+    price: 56.9,
+    dims: 'Fijo, a 1,5 cm de la pared · de 32 a 77", hasta 75 kg, VESA hasta 400 × 400',
+    note: 'Precio comprobado el 10/12/2026. Usar junto a la regleta con enchufe extraplano para que la clavija quepa detrás de la tele.',
     url: 'https://www.amazon.es/dp/B09ZY4FRMN',
+  },
+  {
+    id: 'powerstrip',
+    name: 'Regleta 6 tomas con enchufe extraplano deleyCON, blanco, 1,4 m',
+    seller: 'Amazon',
+    price: 17.34,
+    dims: '6 tomas Schuko con interruptor · clavija extraplana · cable 1,4 m',
+    note: 'Resuelve el hueco de 1,5 cm detrás de la tele colgada y alimenta tele, tira LED, router y mini-PC desde la única toma del salón (4,7/5).',
+    url: 'https://www.amazon.es/dp/B09H8ZWK1R',
+  },
+  {
+    id: 'heater',
+    name: 'Convector de pared Cecotec ReadyWarm 6650 Crystal Connection, 1.000 W (descartado por ahora)',
+    seller: 'MediaMarkt',
+    price: 74.9,
+    dims: '47,5 × 9 × 43 cm · 1.000 W · wifi · programable',
+    note: 'Quitado por ahora (10/12/2026) para dejar la pared de la tele completamente limpia. Si hace falta en invierno se puede añadir más adelante (de pared en el hueco de 54 cm o portátil con patas).',
+    url: 'https://www.mediamarkt.es/es/search.html?query=cecotec%20readywarm%206650',
+    optional: true,
   },
   {
     id: 'ceilinglight',
@@ -234,43 +321,34 @@ const PRODUCTS = [
     note: 'En lugar del mueble de 45 junto al horno, sin la tapa de arriba.',
     url: 'https://www.mediamarkt.es/eu/product/_lavavajillas-libre-instalacin-wsfo-3o23-pf-x---94307925.html',
   },
-  {
-    id: 'floorchair',
-    name: 'Silla de suelo tectake, beige',
-    seller: 'Amazon',
-    price: 52.9,
-    qty: 2,
-    dims: '57 cm de ancho · plegable, con respaldo',
-    url: 'https://www.amazon.es/dp/B0DGLQZMHY',
-  },
 ];
-// Dormitorio 2: todo de IKEA, para juntarlo con el pedido del salón.
+// Dormitorio 2 (habitación para alquiler): armado completo y duradero.
 PRODUCTS.push(
   {
     id: 'bed',
-    name: 'Canapé TJÅLLE 135 × 190, Bomstad blanco',
-    seller: 'IKEA',
-    price: 399,
-    dims: '197 × 142 × 41 cm · arcón que abre desde los pies',
-    note: 'En 2,10 m de ancho deja 13 cm: medir antes.',
-    url: 'https://www.ikea.com/es/es/p/tjalle-canape-tapizado-bomstad-blanco-40586853/',
+    name: 'Canapé abatible de madera 30 mm Gran Capacidad 135 × 190, blanco',
+    seller: 'Ventadecolchones',
+    price: 308,
+    dims: '135 × 190 (exterior ~141 × 196 × 35 cm) · melamina 30 mm · 29 cm fondo útil · tapa 3D transpirable',
+    note: 'Decisión 11/12/2026: madera blanca de 30 mm (más resistente que la polipiel para alquiler y 91 € más barato que el TJÅLLE; también en roble cambrian al mismo precio, portes incluidos). Alternativa con tapa partida si hace falta para la escalera: Duérmete Online Extra Reforzado 135 × 190 Tapa Partida (360,01 €).',
+    url: 'https://ventadecolchones.com/canapes-abatibles/canape-abatible-de-madera-10072-958274.html#/69-medida-135_x_190_cm/2608-color-madera_blanca',
   },
   {
     id: 'mattress',
     name: 'Colchón VALEVÅG 135 × 190, firme',
     seller: 'IKEA',
-    price: 229,
-    dims: 'Muelles ensacados, 24 cm · se duerme a 65 cm',
-    note: 'Precio de oferta hasta el 31/12/2026.',
+    price: 259,
+    dims: 'Muelles ensacados, 24 cm · 5 zonas de confort · Compra Maestra OCU',
+    note: 'Precio actualizado 11/12/2026. Mismo nivel de calidad que el dormitorio principal (10 años de garantía, llega enrollado).',
     url: 'https://www.ikea.com/es/es/p/valevag-colchon-muelles-ensacados-firme-azul-claro-80531731/',
   },
   {
     id: 'rack',
-    name: 'Armario abierto PAX 75 × 58 × 236 con interior KOMPLEMENT, blanco',
+    name: 'Armario PAX 75 × 60 × 236 cerrado con puertas FORSAND + interior KOMPLEMENT, blanco',
     seller: 'IKEA',
-    price: 154,
-    dims: 'Sin puertas · barra a 2 m para abrigos largos · tres baldas y un cajón',
-    note: 'Estructura 80 €, barra 9 €, tres baldas a 11 € y un cajón 32 €. Baldas y barra se recolocan cada 3,2 cm. Se fija a la pared.',
+    price: 251,
+    dims: '75 × 60 × 236 cm · puertas abatibles FORSAND 50 + 25 cm con cierre suave · barra, 3 baldas y 1 cajón',
+    note: 'Decisión 11/12/2026: estructura 80 € + interior KOMPLEMENT 74 € + puerta FORSAND 50×229 con bisagras 42 € (s69244312) + puerta FORSAND 25×229 con bisagras 45 € (s29279474) + 2 tiradores (~10 €). En el 3D ambas puertas y el cajón interior se abren al pulsarlos.',
     url: 'https://www.ikea.com/es/es/p/pax-estructura-armario-blanco-90458235/',
   },
   {
@@ -279,16 +357,16 @@ PRODUCTS.push(
     seller: 'IKEA',
     price: 179,
     dims: '120 × 70 cm · altura de 71 a 118 cm · hasta 50 kg',
-    note: 'Elegido por la altura: llega a 118 cm para trabajar de pie siendo alto.',
+    note: 'Precio comprobado 11/12/2026 (s39621881). Gran plus para alquilar a teletrabajadores.',
     url: 'https://www.ikea.com/es/es/p/trotten-escritorio-elevable-electrico-laminado-efecto-fresno-blanco-s39621881/',
   },
   {
     id: 'workchair',
     name: 'Silla ergonómica SIHOO Doro C300, blanco y gris',
     seller: 'Amazon',
-    price: 379.99,
+    price: 309.99,
     dims: 'Malla · lumbar dinámico · reposacabezas · brazos regulables · base de aluminio',
-    note: 'Precio de Amazon.es el 05/12/2026. En blanco, Amazon solo tiene la Doro C300; la C300 Pro V2 solo está en negro (559,99 €). Pendiente de que elijas entre las dos.',
+    note: 'Precio actualizado el 11/12/2026 (bajó 70 €). Mantenida en el dormitorio 2 para ofrecer un puesto de teletrabajo de primer nivel.',
     url: 'https://www.amazon.es/dp/B0C3TNC785',
   },
   {
@@ -300,44 +378,25 @@ PRODUCTS.push(
     note: 'En la esquina del fondo del escritorio. La luz general la da el plafón que ya hay en el techo.',
     url: 'https://www.ikea.com/es/es/p/forsa-lampara-flexo-trabajo-blanco-30439117/',
   },
-  {
-    id: 'desk',
-    name: 'Mesa abatible de pared NORBERG, blanca',
-    seller: 'IKEA',
-    price: 35,
-    dims: '74 × 60 cm abierta · recogida cuelga pegada a la pared',
-    note: 'Solo en la distribución anterior. Va atornillada: comprobar de qué es la pared.',
-    url: 'https://www.ikea.com/es/es/p/norberg-mesa-plegable-pared-blanco-30180504/',
-    optional: true,
-  },
-  {
-    id: 'foldchair',
-    name: 'Silla plegable FRÖSVI, blanco / Knisa gris claro',
-    seller: 'IKEA',
-    price: 29.99,
-    dims: '43 × 49 × 78 cm · asiento a 48 · plegada 88 × 8 cm',
-    note: 'Solo en la distribución anterior. Asiento y respaldo acolchados.',
-    url: 'https://www.ikea.com/es/es/p/frosvi-silla-plegable-blanco-knisa-gris-claro-20534332/',
-    optional: true,
-  },
 );
-// Dormitorio 1 (con la cama de 160 × 200), también de IKEA.
+// Dormitorio 1 (dormitorio principal, cama de 160 × 200), todo de IKEA.
 PRODUCTS.push(
   {
     id: 'bed1-bed',
-    name: 'Canapé TJÅLLE 160 × 200, Bomstad blanco',
+    name: 'Canapé abatible BRIMNES 160 × 200, blanco',
     seller: 'IKEA',
-    price: 449,
-    dims: '207 × 167 × 41 cm · arcón que abre desde los pies',
-    note: 'Con el cabecero, en 2,72 m de ancho deja 59 cm de paso a los pies.',
-    url: 'https://www.ikea.com/es/es/p/tjalle-canape-tapizado-bomstad-blanco-70586861/',
+    price: 499,
+    dims: '206 × 166 × 41 cm · melamina blanca rígida · arcón abatible desde los pies',
+    note: 'Decisión 11/12/2026: melamina blanca (sin polipiel ni necesidad de cubrecanapé de fuelle). Con el cabecero, en 2,72 m deja 60 cm de paso a los pies y llega en bultos planos en el mismo pedido IKEA.',
+    url: 'https://www.ikea.com/es/es/p/brimnes-canape-abatible-blanco-00402399/',
   },
   {
     id: 'bed1-mattress',
     name: 'Colchón VALEVÅG 160 × 200, firme',
     seller: 'IKEA',
-    price: 299,
-    dims: 'Muelles ensacados, 24 cm · se duerme a 65 cm',
+    price: 339,
+    dims: 'Muelles ensacados, 24 cm · 5 zonas de confort · Compra Maestra OCU',
+    note: 'Precio actualizado 11/12/2026 (10 años de garantía, llega enrollado).',
     url: 'https://www.ikea.com/es/es/p/valevag-colchon-muelles-ensacados-firme-azul-claro-40450680/',
   },
   {
@@ -346,49 +405,26 @@ PRODUCTS.push(
     seller: 'IKEA',
     price: 39.99,
     dims: '40 × 50 × 53 cm · tiradores integrados',
-    note: 'Alternativa a la cómoda en el lado del armario: guarda menos, pero deja 57 cm delante del armario.',
+    note: 'En el lado del armario, pegada a la cama. Deja 57 cm delante del armario; los cajones para ropa van dentro del armario (cajonera GODISHUS).',
     url: 'https://www.ikea.com/es/es/p/storklinta-comoda-2-cajones-efecto-roble-20631413/',
-    optional: true,
-  },
-  {
-    id: 'bedshelf',
-    name: 'Balda LACK 30 × 26, efecto roble tinte blanco (como mesilla)',
-    seller: 'IKEA',
-    price: 8.99,
-    qty: 2,
-    dims: '30 × 26 cm · a la altura del colchón',
-    note: 'Solo en la distribución anterior, con la mesa abatible.',
-    url: 'https://www.ikea.com/es/es/p/lack-estante-pared-efecto-roble-tinte-blanco-60431073/',
-    optional: true,
-  },
-  {
-    id: 'basket',
-    name: 'Cesta FLÅDIS, junco, Ø25',
-    seller: 'IKEA',
-    price: 11.99,
-    qty: 2,
-    dims: 'Ø25 × 32 cm',
-    note: 'Solo en la distribución anterior: una en el suelo bajo cada balda.',
-    url: 'https://www.ikea.com/es/es/p/fladis-cesta-junco-60322173/',
-    optional: true,
   },
   {
     id: 'bed1desk',
-    name: 'Escritorio TONSTAD 75 × 60, chapa de roble',
+    name: 'Escritorio MICKE 73 × 50, blanco',
     seller: 'IKEA',
-    price: 159,
-    dims: '75 × 60 × 75 cm · cajón de 39 × 40 por dentro',
-    note: 'En la pared del cabecero, lado del balcón, pegado a la cama: escritorio fijo y mesilla a la vez. En el cajón cabe el portátil. Misma serie que la mesa del salón.',
-    url: 'https://www.ikea.com/es/es/p/tonstad-escritorio-chapa-roble-40538206/',
+    price: 49.99,
+    dims: '73 × 50 × 75 cm · cajón ancho de 62 × 36 por dentro',
+    note: 'Decisión 11/12/2026: compacto y económico para uso ocasional en el dormitorio principal (ahorra 109 € frente al TONSTAD y deja 10 cm más de desahogo junto al balcón). Alternativa con balda abierta de 85 cm: BRYTNING (59,99 €).',
+    url: 'https://www.ikea.com/es/es/p/micke-escritorio-blanco-30213076/',
   },
   {
     id: 'bed1chair',
-    name: 'Silla BERGMUND, efecto roble / Hallarp beige (la tercera)',
+    name: 'Silla giratoria ELDBERGET / MALSKÄR, beige / blanco',
     seller: 'IKEA',
-    price: 85,
-    dims: '52 × 59 × 95 cm · asiento a 51',
-    note: 'La del escritorio. Igual que las dos del salón: con invitados pasa a la mesa extendida.',
-    url: 'https://www.ikea.com/es/es/p/bergmund-silla-efecto-roble-hallarp-beige-s39388081/',
+    price: 49,
+    dims: 'Altura regulable · ruedas con freno · carcasa beige y base blanca',
+    note: 'Decisión 11/12/2026: compacta, regulable y a juego con el dormitorio para uso ocasional (ahorra 36 € frente a la BERGMUND).',
+    url: 'https://www.ikea.com/es/es/p/eldberget-malskar-silla-confidente-beige-blanco-s79444396/',
   },
   {
     id: 'dresser',
@@ -396,8 +432,9 @@ PRODUCTS.push(
     seller: 'IKEA',
     price: 79,
     dims: '70 × 50 × 75 cm · cajones de 61 × 40 por dentro · 117 l',
-    note: 'En el lado del armario, pegada a la cama: mesilla y cajones para ropa doblada, que el armario no tiene. Valoración regular en IKEA (3,4 de 5).',
+    note: 'Solo en «Alternativa: escritorio y cómoda». Descartada el 06/12/2026: deja 27 cm ante el armario y queda 10 cm por encima del colchón. Valoración regular en IKEA (3,4 de 5).',
     url: 'https://www.ikea.com/es/es/p/storklinta-comoda-3-cajones-efecto-roble-70627531/',
+    optional: true,
   },
   {
     id: 'wardrobedrawers',
@@ -405,9 +442,8 @@ PRODUCTS.push(
     seller: 'IKEA',
     price: 49,
     dims: '60 × 40 × 60 cm · cajones de 53 × 34 por dentro',
-    note: 'Solo en «Escritorio, mesita y cajonera en el armario». Dentro del armario empotrado, bajo la ropa colgada. Antes de comprarla, medir el fondo útil del armario con la puerta cerrada: hacen falta 41 cm.',
+    note: 'Dentro del armario empotrado, bajo la ropa colgada. Antes de comprarla, medir el fondo útil del armario con la puerta cerrada: hacen falta 41 cm.',
     url: 'https://www.ikea.com/es/es/p/godishus-comoda-3-cajones-blanco-80598095/',
-    optional: true,
   },
   {
     id: 'walllamp',
@@ -421,21 +457,23 @@ PRODUCTS.push(
   },
   {
     id: 'projector',
-    name: 'Proyector Anker Nebula P1i, 1080p',
+    name: 'Proyector Anker Nebula P1i, 1080p (compra futura)',
     seller: 'Amazon',
-    price: 325.99,
+    price: 289.99,
     dims: '18,3 × 20,4 × 22,8 cm · 380 lúmenes ANSI · altavoces 2 × 10 W',
-    note: 'En la balda sobre el cabecero, centrado: imagen de unos 1,89 × 1,06 m (85") en la pared de los pies. Solo se ve bien a oscuras.',
+    note: 'Pospuesto a compra futura (11/12/2026; bajó a 289,99 €). Se mantiene previsto en el 3D para comprobar la proyección de 85" sobre la pared de los pies.',
     url: 'https://www.amazon.es/dp/B0FPFLL4WN',
+    optional: true,
   },
   {
     id: 'shelf',
-    name: 'Estante de pared LACK 110 × 26, blanco',
+    name: 'Estante de pared LACK 110 × 26, blanco (compra futura con proyector)',
     seller: 'IKEA',
     price: 14.99,
     dims: '110 × 26 × 5 cm · hasta 10 kg',
-    note: 'Sobre el cabecero, a 1,75 m, para el proyector.',
+    note: 'Pospuesto junto al proyector (11/12/2026). Irá sobre el cabecero a 1,75 m.',
     url: 'https://www.ikea.com/es/es/p/lack-estante-pared-blanco-90282180/',
+    optional: true,
   },
   {
     id: 'headboard',
@@ -475,89 +513,44 @@ const euro = (n) =>
   n.toLocaleString('es-ES', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
 const lineTotal = (p) => p.price * (p.qty || 1);
 
-// Disposiciones del salón que se pueden ver; decor.mjs coloca los muebles de cada una.
+// Disposiciones definitivas del salón (10/12/2026): IKEA SALTSJÖBADEN Blekinge blanco (699 €, 185 × 105,
+// brazos de 13 cm → 161 cm útiles, asiento a 46 con muelles ensacados, cama king 161 × 198) + Voleró Ulisse
+// Mediano Roble claro + banco baúl HOMCOM 61 L + silla plegable FRÖSVI + tele TCL 65Q6C de 65" (Google TV).
+// Sin obra eléctrica; puerta de entrada libre (90°) en las cinco.
 const LAYOUTS = [
-  { id: 'daily', name: 'A diario', note: 'Mesa de 80 × 70 bajo la tele, puesta para dos.' },
-  {
-    id: 'tv',
-    name: 'Ver la tele',
-    note: 'Tres en el sofá; los pufs, de reposapiés para los dos extremos.',
-  },
-  {
-    id: 'lounge',
-    name: 'Tele tumbados',
-    note: 'Arrastre sacado (140 cm de fondo): 112 cm de asiento con respaldo.',
-  },
-  {
-    id: 'tvfull',
-    name: 'Tele con invitados',
-    note: 'Seis: tres en el sofá, dos en sillas de suelo con respaldo y uno en la silla.',
-  },
-  { id: 'guests', name: 'Comida con invitados', note: 'Mesa extendida a 120 junto al sofá: cinco personas.' },
-  { id: 'bed', name: 'Noche', note: 'Arrastre abierto sin cojines de respaldo: cama de 128 × 190 cm.' },
-  {
-    id: 'alv',
-    name: 'Sofá en la pared, con el ÄLVDALEN',
-    note: 'La distribución de siempre con el sofá cama de 82 cm de fondo: 1,15 m de paso entre la mesa y el sofá, y la tele a 2,1 m de los ojos.',
-  },
-  {
-    id: 'alvinv',
-    name: 'Sofá en la pared, con invitados',
-    note: 'Mesa extendida a 120 junto al sofá: cinco personas. Detrás de las sillas quedan 57 cm para pasar (con el sofá de 105 quedaban 33).',
-  },
-  {
-    id: 'alvbed',
-    name: 'Sofá en la pared, de noche',
-    note: 'El ÄLVDALEN abierto (135 × 194): quedan 58 cm hasta la mesa, sin moverla.',
-  },
-  {
-    id: 'exentopaso',
-    name: 'Tu dibujo: paso entre sofá y mesa',
-    note: 'Con 70 cm de paso entre el sofá y la mesa, el sofá queda a 40 cm de la pared de la tele y los ojos a 70 cm de la pantalla. No sirve para ver la tele.',
-  },
-  {
-    id: 'exento',
-    name: 'Sofá exento, pegado a la mesa',
-    note: 'Sofá cama ÄLVDALEN (194 × 82) frente a la tele, con el respaldo contra la mesa, que va en la pared del baño. Se pasa por delante de la tele (1,10 m). Los ojos quedan a 1,4 m de la pantalla.',
-  },
-  {
-    id: 'exentobed',
-    name: 'Sofá exento, de noche',
-    note: 'El ÄLVDALEN abierto: cama de 135 × 194 hacia la tele. Quedan unos 55 cm de paso por delante.',
-  },
-  {
-    id: 'exentoinv',
-    name: 'Sofá exento, con invitados',
-    note: 'Cinco a la mesa: hay que girar el sofá hacia la mesa (hace de banco), extender la mesa a 120 y separarla 55 cm de la pared. Delante de la tele quedan 56 cm de paso.',
-  },
+  { id: 'va', name: 'A diario', note: 'Sofá cama IKEA SALTSJÖBADEN en Blekinge blanco (185 × 105, brazos rectos de 13 cm → 161 cm libres entre brazos, muelles ensacados y funda lavable) centrado frente a la tele TCL 65Q6C de 65" (Google TV) con mueble volado BESTÅ (180 × 22 × 38) debajo para router, mini-PC y almacenaje. Mesa elevable Voleró Ulisse Mediano (110 × 60) baja a 40 cm delante (clicable para subir); banco baúl HOMCOM 61 L bajo la ventana (fuera del giro de la puerta). Paso de 69 cm frente al mueble volado.' },
+  { id: 'vacena', name: 'Comer viendo la tele', note: 'Mesa Ulisse Mediano subida a 64 cm (altura ideal para el asiento de 46 cm del SALTSJÖBADEN) y arrimada a 5 cm del sofá: dos cubiertos con la tele de 65" de frente y 76 cm de paso libre frente al BESTÅ.' },
+  { id: 'vatv', name: 'Tele con invitados (5)', note: 'Cinco viendo la tele: tres sentados en los 161 cm del SALTSJÖBADEN y dos en el banco baúl HOMCOM (101 cm) orientado ligeramente hacia la pantalla en el rincón de la ventana, fuera del giro de la puerta.' },
+  { id: 'vainv', name: 'Comida con invitados (6)', note: 'Mesa Ulisse abierta (110 × 120) a 66 cm: tres en el sofá (54 cm por persona), dos en el banco baúl de 101 cm al norte y uno en la silla plegable acolchada FRÖSVI al sur. Puerta de entrada libre (90°) y ~38 cm de paso frente al BESTÅ volado.' },
+  { id: 'vabed', name: 'Invitados a dormir (161 × 198)', note: 'Cama king size de 161 × 198 cm con muelles ensacados desplegada hacia delante sin mover el sofá (fondo ~208 cm). Puerta de entrada libre (90°), ~38–40 cm de paso frente al BESTÅ volado (pies libres debajo), mesa bajada a 30 cm al norte y ropa de cama en el cajón del sofá o el baúl de 61 L.' },
 ];
+if (!state.livingSaltChosen) {
+  state.livingLayout = 'va';
+  state.livingSaltChosen = true;
+}
 if (!LAYOUTS.some((l) => l.id === state.livingLayout)) state.livingLayout = defaults.livingLayout;
 const BED1_LAYOUTS = [
   {
-    id: 'desk',
-    name: 'Escritorio y cómoda',
-    note: 'Escritorio fijo TONSTAD de 75 × 60 en el lado del balcón, pegado a la cama (hace de mesilla), con silla. En el lado del armario, una cómoda de 3 cajones de la misma altura. Quedan 27 cm entre la cómoda y las puertas del armario.',
-  },
-  {
     id: 'desknight',
     name: 'Escritorio, mesita y cajonera en el armario',
-    note: 'En vez de la cómoda junto a la cama: mesita STORKLINTA de 40 (quedan 57 cm delante del armario) y una cajonera GODISHUS de 60 × 40 × 60 dentro del armario, bajo la ropa colgada. Guardan lo mismo que la cómoda.',
+    note: 'Escritorio compacto MICKE de 73 × 50 blanco en el lado del balcón, pegado a la cama, con silla giratoria ELDBERGET beige/blanco. En el lado del armario, mesita STORKLINTA de 40 (quedan 57 cm delante del armario) y una cajonera GODISHUS de 60 × 40 × 60 dentro del armario, bajo la ropa colgada.',
   },
   {
-    id: 'sym',
-    name: 'Anterior: mesa abatible y baldas',
-    note: 'Mesa abatible NORBERG en la pared del cabecero y una balda LACK con cesta a cada lado.',
+    id: 'desk',
+    name: 'Alternativa: escritorio y cómoda',
+    note: 'En vez de la mesita y la cajonera, una cómoda de 3 cajones junto a la cama, a la altura del escritorio. Quedan 27 cm entre la cómoda y las puertas del armario.',
   },
 ];
 delete state.bed2Layout;
 if (!BED1_LAYOUTS.some((l) => l.id === state.bed1Layout)) state.bed1Layout = defaults.bed1Layout;
 // 05/12/2026: la distribución elegida pasa a ser la de una balda a cada lado; se aplica una vez
 // aunque el navegador tuviera guardada otra.
-// 05/12/2026: el dormitorio 1 pasa a escritorio fijo y cómoda; se aplica una vez aunque el
-// navegador tuviera guardada otra distribución.
-if (!state.bed1DeskChosen) {
-  state.bed1Layout = 'desk';
-  state.bed1DeskChosen = true;
+// 06/12/2026: el comprador elige escritorio, mesita y cajonera en el armario; se aplica una vez
+// aunque el navegador tuviera guardada otra distribución.
+delete state.bed1DeskChosen;
+if (!state.bed1NightChosen) {
+  state.bed1Layout = 'desknight';
+  state.bed1NightChosen = true;
 }
 if (!state.measured || typeof state.measured !== 'object') state.measured = {};
 function persist() {
@@ -2320,6 +2313,8 @@ function unstickWalker() {
 // Cualquier flecha (o «Levantarse») te pone de pie donde estabas.
 const SEATS = [
   'sofa',
+  'sofa3',
+  'sofanal',
   'chair',
   'foldchair',
   'workchair',
@@ -2332,7 +2327,9 @@ const SEATS = [
 ];
 let posture = null,
   seatHit = null;
-const sofaOpen = () => ['lounge', 'bed'].includes(state.livingLayout);
+// El ÄLVDALEN solo tiene la posición de cama («Invitados a dormir»): entonces se puede tumbar.
+const sofaOpen = () => ['bed', 'nallounge', 'nalbed', 'alvbed', 'tgbed', 'tmbed', 'trbed', 'eabed', 'vabed'].includes(state.livingLayout);
+const isSofa = (id) => id === 'sofa' || id === 'sofanal' || id === 'sofa3' || id === 'sofasalt';
 // Un mueble abierto no se usa: con el canapé levantado no hay cama, y la silla plegable solo
 // existe como asiento cuando está desplegada (entonces tiene `seat`; plegada contra la pared, no).
 const pieceOpen = (id) => {
@@ -2343,10 +2340,10 @@ const canSit = (hit) => {
   if (hit.root?.userData.seat.kind === 'bed') return !pieceOpen(hit.toggle);
   if (hit.id === 'workchair') return pieceOpen(hit.toggle); // metida bajo la mesa no hay sitio
   if (['chair', 'foldchair', 'workchair'].includes(hit.id)) return Boolean(hit.root);
-  return ['sofa', 'pouf', 'floorchair'].includes(hit.id);
+  return ['sofa', 'sofa3', 'sofanal', 'sofasalt', 'pouf', 'floorchair', 'bench', 'salonchair'].includes(hit.id);
 };
 const canLie = (hit) =>
-  hit.root?.userData.seat.kind === 'bed' ? !pieceOpen(hit.toggle) : hit.id === 'sofa' && sofaOpen();
+  hit.root?.userData.seat.kind === 'bed' ? !pieceOpen(hit.toggle) : isSofa(hit.id) && sofaOpen();
 // Texto del botón de una pieza que se abre o se enciende, según lo que sea y cómo esté.
 function toggleLabel(id) {
   const on = isOpen(interactives.find((spec) => spec.id === id) || { id }),
@@ -2358,8 +2355,10 @@ function toggleLabel(id) {
           ? ['Abrir mesa y silla', 'Recoger mesa y silla']
           : /-drawers$/.test(id)
             ? ['Abrir el cajón', 'Cerrar el cajón']
-            : /-lift$/.test(id)
-              ? ['Subir la mesa para trabajar de pie', 'Bajar la mesa']
+            : id === 'ulisse-lift'
+              ? ['Subir la mesa', 'Bajar la mesa']
+              : /-lift$/.test(id)
+                ? ['Subir la mesa para trabajar de pie', 'Bajar la mesa']
               : /-chair$/.test(id)
                 ? ['Sacar la silla', 'Meter la silla bajo la mesa']
                 : ['Abrir', 'Cerrar'];
@@ -2396,17 +2395,24 @@ function takeSeat(lying) {
       centre = seatHit.root.getWorldPosition(new THREE.Vector3());
     eye = new THREE.Vector3(centre.x, 1.23 * k, centre.z);
     look = facing(front.x, front.z);
-  } else if (seatHit.id === 'sofa') {
-    const z = Math.max(4.87, Math.min(6.56, local.z));
-    if (lying && state.livingLayout === 'bed') {
+  } else if (isSofa(seatHit.id)) {
+    const alv = seatHit.id === 'sofa3',
+      salt = seatHit.id === 'sofasalt',
+      z = Math.max(4.89, Math.min(alv ? 6.39 : salt ? 6.46 : 6.56, local.z));
+    if (lying && state.livingLayout === 'vabed') {
+      // Cama desplegada frontalmente: cabeza hacia la pared del baño, pies hacia la tele.
+      eye = world(3.98, 0.66, Math.max(5.1, Math.min(6.28, local.z)));
+      look = facing(-1, 0);
+      tilt = 0.2;
+    } else if (lying && ['bed', 'nalbed', 'alvbed', 'eabed'].includes(state.livingLayout)) {
       // Hecho cama: se duerme a lo largo del sofá, con la cabeza en el extremo más cercano.
-      const headNorth = local.z < 5.715;
-      eye = world(3.9, 0.62, headNorth ? 4.95 : 6.48);
+      const headNorth = local.z < (alv ? 5.63 : 5.715);
+      eye = world(3.9, alv ? 0.58 : 0.62, headNorth ? 4.95 : alv ? 6.31 : 6.48);
       look = facing(0, headNorth ? 1 : -1);
       tilt = 0.3;
     } else {
       // Espalda en el respaldo; recostado, la cabeza baja y se va hacia atrás.
-      eye = world(lying ? 4.32 : 4.22, lying ? 0.88 : 1.2, z);
+      eye = world(lying ? 4.28 : alv ? 4.15 : salt ? 4.04 : 4.22, lying ? 0.9 : alv ? 1.16 : salt ? 1.19 : 1.2, z);
       look = facing(-1, 0);
       tilt = lying ? 0.02 : -0.04;
     }
@@ -2707,6 +2713,7 @@ function showLayout() {
   }
 }
 function setLayout(id, group = layoutGroups[0]) {
+  if (group.key === 'livingLayout') delete openState['ulisse-lift'];
   state[group.key] = id;
   state.furniture = true;
   $('furniture').checked = true;
