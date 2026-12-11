@@ -2208,6 +2208,78 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     }
     // Sin cortinas: la puerta del balcón tiene persiana (app.js) y el aire acondicionado ocupa el
     // sitio de la barra.
+    // ── Balcón del dormitorio 1 (1,90 × 0,76 m, x 0,73–2,63, z −0,90 a −0,14) ──
+    {
+      const acacia = mats.acacia || (mats.acacia = new THREE.MeshStandardMaterial({ color: '#9c6b43', roughness: 0.65 })),
+        cane = mats.cane || (mats.cane = new THREE.MeshStandardMaterial({ color: '#c8ab79', roughness: 0.88 })),
+        warmBulb = new THREE.MeshBasicMaterial({ color: '#fff1c4' });
+      // Suelo exterior encajable IKEA UTLÄNGAN marrón (2 packs = 1,80 m²)
+      tag('balconydeck');
+      soft(1.68, 0.012, -0.51, 1.86, 0.024, 0.74, acacia, 0.004, false);
+      for (let sx = 0.85; sx <= 2.55; sx += 0.3)
+        soft(sx, 0.025, -0.51, 0.006, 0.004, 0.73, mats.dark, 0.001, false);
+      // Cañizo natural de bambú (1 × 3 m) por dentro de la barandilla (sustituye la malla verde)
+      tag('balconyscreen');
+      soft(1.68, 0.49, -0.875, 1.86, 0.96, 0.018, cane, 0.004, false);
+      for (const sx of [0.77, 2.59]) soft(sx, 0.49, -0.51, 0.018, 0.96, 0.73, cane, 0.004, false);
+      // Mesa plegable de balcón IKEA TORPARÖ blanca (50 × 35 cm) colgada de la barandilla (clicable)
+      tag('balconytable');
+      const btPivot = new THREE.Group();
+      btPivot.position.set(1.68, 0.74, -0.855);
+      parent.add(btPivot);
+      // Ganchos fijos a la barandilla
+      for (const dx of [-0.18, 0.18]) {
+        rod([1.68 + dx, 0.74, -0.86], [1.68 + dx, 1.01, -0.86], 0.008, mats.white);
+        rod([1.68 + dx, 1.01, -0.86], [1.68 + dx, 1.01, -0.92], 0.008, mats.white);
+      }
+      soft(0, 0, 0.175, 0.5, 0.02, 0.35, mats.white, 0.006, true, btPivot);
+      cyl(0.08, 0.055, 0.18, 0.035, 0.03, 0.09, mats.porcelain, false, btPivot);
+      register({
+        id: 'balcony-table',
+        kind: 'custom',
+        object: btPivot,
+        apply: (v) => {
+          btPivot.rotation.x = 1.48 * v;
+        },
+      });
+      // Dos sillas plegables IKEA TÄRNÖ (39 × 40 × 79 cm, acacia y acero negro), una a cada lado
+      tag('balconychairs');
+      for (const [sx, rot] of [
+        [1.14, 0.35],
+        [2.22, -0.35],
+      ]) {
+        const sc = new THREE.Group();
+        sc.position.set(sx, 0.024, -0.5);
+        sc.rotation.y = rot;
+        sc.userData.seat = { kind: 'chair' };
+        parent.add(sc);
+        // Asiento de 4 listones de acacia (39 × 35 cm a 45 cm)
+        for (let i = 0; i < 4; i++)
+          soft(0, 0.45, -0.12 + i * 0.08, 0.37, 0.016, 0.065, acacia, 0.004, true, sc);
+        // Respaldo de 2 listones de acacia
+        for (const y of [0.64, 0.74])
+          soft(0, y, 0.18, 0.37, 0.07, 0.016, acacia, 0.004, false, sc);
+        // Patas en tijera de acero negro
+        for (const lx of [-0.185, 0.185]) {
+          rod([lx, 0.01, -0.17], [lx, 0.78, 0.19], 0.01, mats.dark, sc);
+          rod([lx, 0.01, 0.18], [lx, 0.45, -0.16], 0.01, mats.dark, sc);
+        }
+      }
+      // 2 maceteros colgantes de terracota en los extremos de la barandilla + guirnalda solar SOLVINDEN
+      tag('balconylight');
+      for (const px of [0.98, 2.38]) {
+        soft(px, 0.9, -0.82, 0.32, 0.15, 0.15, mats.terracotta, 0.02, false);
+        for (let i = 0; i < 6; i++) {
+          const bx = px - 0.11 + i * 0.044;
+          ball(bx, 1.03 + (i % 2) * 0.04, -0.82 + ((i % 3) - 1) * 0.025, 0.055, 0.075, 0.05, i % 2 ? mats.leaf : mats.leafLight);
+        }
+      }
+      for (let i = 0; i < 10; i++) {
+        const bx = 0.85 + i * 0.185;
+        ball(bx, 0.985, -0.87, 0.016, 0.016, 0.016, warmBulb);
+      }
+      tag(null);
+    }
   }
 
   at(0.085, 0);

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { furnish, bakeTexture } from './decor.mjs?v=71adedc1e5e7'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
+import { furnish, bakeTexture } from './decor.mjs?v=e420bf48d634'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
 // Techo: 2,445–2,485 medido en salón y dormitorios (02/12/2026); la cocina baja a 2,335.
 const CEIL = 2.46;
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
@@ -484,6 +484,54 @@ PRODUCTS.push(
     note: 'Acolchado, con funda lavable. Alarga la cama 5 cm.',
     url: 'https://www.ikea.com/es/es/p/ljusfjallet-cabecero-incluye-pata-knisa-beige-claro-s09610841/',
   },
+  // Balcón del dormitorio 1 (1,90 × 0,76 m, orientación ENE, sol de mañana): diseño completo sin obra.
+  {
+    id: 'balconydeck',
+    name: 'Suelo exterior encajable UTLÄNGAN, madera marrón (2 packs = 1,80 m²)',
+    seller: 'IKEA',
+    price: 39.99,
+    qty: 2,
+    dims: '0,90 m² por pack (losetas encajables) · cubre los 1,44 m² del balcón sin obra',
+    note: 'Decisión 12/12/2026: tapa el gres antiguo en 10 minutos sin taladrar y se recorta al ras de 1,90 × 0,76 m.',
+    url: 'https://www.ikea.com/es/es/p/utlangan-suelo-exterior-suelo-terraza-marron-70480416/',
+  },
+  {
+    id: 'balconytable',
+    name: 'Mesa plegable de balcón TORPARÖ 50 × 35, blanco (colgada de barandilla)',
+    seller: 'IKEA',
+    price: 19,
+    dims: '50 × 35 cm · ocupa 0 cm de suelo y se abate a 5 cm',
+    note: 'Decisión 12/12/2026: ideal para café de mañana o portátil en los 76 cm de fondo; en el 3D se pliega al pulsarla.',
+    url: 'https://www.ikea.com/es/es/p/torparo-mesa-terraza-blanco-40595720/',
+  },
+  {
+    id: 'balconychairs',
+    name: 'Silla plegable de exterior TÄRNÖ, acacia / negro',
+    seller: 'IKEA',
+    price: 15,
+    qty: 2,
+    dims: '39 × 40 × 79 cm · plegada 8 cm · madera maciza de acacia y acero',
+    note: 'Decisión 12/12/2026: ultracompactas (40 cm de fondo en un balcón de 76 cm), una a cada lado de la mesita TORPARÖ. Alternativa con cojín beige: ASKHOLMEN + KUDDARNA (38 €/ud.).',
+    url: 'https://www.ikea.com/es/es/p/tarno-silla-jardin-plegable-negro-tinte-marron-claro-90095428/',
+  },
+  {
+    id: 'balconyscreen',
+    name: 'Cañizo natural de bambú pelado para barandilla (1 × 3 m)',
+    seller: 'Leroy Merlin',
+    price: 22,
+    dims: '100 × 300 cm · fijación con bridas a la barandilla existente',
+    note: 'Decisión 12/12/2026: sustituye la malla verde de obra por ocultación cálida natural a juego con la tarima.',
+    url: 'https://www.leroymerlin.es/productos/jardin-y-terraza/ocultacion-y-cerramientos/canizos/',
+  },
+  {
+    id: 'balconylight',
+    name: 'Guirnalda solar SOLVINDEN LED exterior + 2 maceteros colgantes con aromáticas',
+    seller: 'IKEA',
+    price: 29.99,
+    dims: 'Guirnalda LED solar 12 luces (9,99 €, sin enchufe) + 2 jardineras de barandilla (~20 €)',
+    note: 'Decisión 12/12/2026: luz cálida de noche sin cableado y romero/lavanda resistentes al clima de Madrid.',
+    url: 'https://www.ikea.com/es/es/p/solvinden-guirnalda-luminosa-led-12-luces-energia-solar-exterior-rojo-raya-80615170/',
+  },
 );
 // Estancia de cada producto, para la lista de la compra.
 const ROOM_OF = {
@@ -504,6 +552,7 @@ const ROOM_OF = {
     'desk',
     'foldchair',
   ],
+  Balcón: ['balconydeck', 'balconytable', 'balconychairs', 'balconyscreen', 'balconylight'],
   'Dormitorio 2': ['bed', 'mattress', 'rack', 'workdesk', 'workchair', 'desklamp'],
   Cocina: ['washer', 'fridge', 'microwave', 'dishwasher'],
 };
@@ -1058,7 +1107,8 @@ function build() {
   }
   // Balcony rail, the built-in wardrobe and kitchen evidenced by the photographs.
   // Balcón medido el 05/12/2026: 1,90 × 0,76 y barandilla de ≈1 m. Se supone centrado en la puerta.
-  box(1.68, 0.5, -0.9, 1.86, 1.0, 0.035, mats.green);
+  // La malla verde de obra solo se muestra con el piso vacío; amueblado se sustituye por cañizo natural.
+  if (!state.furniture) box(1.68, 0.5, -0.9, 1.86, 1.0, 0.035, mats.green);
   for (const x of [0.75, 2.61]) box(x, 0.5, -0.52, 0.035, 1.0, 0.76, mats.metal);
   box(1.68, 1.0, -0.9, 1.9, 0.035, 0.045, mats.metal);
   for (let x = 0.79; x < 2.6; x += 0.13) box(x, 0.5, -0.9, 0.016, 0.96, 0.016, mats.metal);
@@ -2340,7 +2390,7 @@ const canSit = (hit) => {
   if (hit.root?.userData.seat.kind === 'bed') return !pieceOpen(hit.toggle);
   if (hit.id === 'workchair') return pieceOpen(hit.toggle); // metida bajo la mesa no hay sitio
   if (['chair', 'foldchair', 'workchair'].includes(hit.id)) return Boolean(hit.root);
-  return ['sofa', 'sofa3', 'sofanal', 'sofasalt', 'pouf', 'floorchair', 'bench', 'salonchair'].includes(hit.id);
+  return ['sofa', 'sofa3', 'sofanal', 'sofasalt', 'pouf', 'floorchair', 'bench', 'salonchair', 'balconychairs'].includes(hit.id);
 };
 const canLie = (hit) =>
   hit.root?.userData.seat.kind === 'bed' ? !pieceOpen(hit.toggle) : isSofa(hit.id) && sofaOpen();
@@ -2355,7 +2405,9 @@ function toggleLabel(id) {
           ? ['Abrir mesa y silla', 'Recoger mesa y silla']
           : /-drawers$/.test(id)
             ? ['Abrir el cajón', 'Cerrar el cajón']
-            : id === 'ulisse-lift'
+            : id === 'balcony-table'
+              ? ['Plegar mesita', 'Abrir mesita']
+              : id === 'ulisse-lift'
               ? ['Subir la mesa', 'Bajar la mesa']
               : /-lift$/.test(id)
                 ? ['Subir la mesa para trabajar de pie', 'Bajar la mesa']
