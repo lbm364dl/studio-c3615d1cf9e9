@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { furnish, bakeTexture } from './decor.mjs?v=e420bf48d634'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
+import { furnish, bakeTexture } from './decor.mjs?v=678f0d9f99e8'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
 // Techo: 2,445–2,485 medido en salón y dormitorios (02/12/2026); la cocina baja a 2,335.
 const CEIL = 2.46;
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
@@ -401,21 +401,21 @@ PRODUCTS.push(
   },
   {
     id: 'nightstand',
-    name: 'Mesita STORKLINTA, 2 cajones, efecto roble',
+    name: 'Cómoda RAST de 3 cajones, pino macizo (60 × 35 × 59 cm)',
     seller: 'IKEA',
-    price: 39.99,
-    dims: '40 × 50 × 53 cm · tiradores integrados',
-    note: 'En el lado del armario, pegada a la cama. Deja 57 cm delante del armario; los cajones para ropa van dentro del armario (cajonera GODISHUS).',
-    url: 'https://www.ikea.com/es/es/p/storklinta-comoda-2-cajones-efecto-roble-20631413/',
+    price: 59.99,
+    dims: '60 × 35 × 59 cm · 3 cajones de 52 × 29 cm interiores (46 L, cabe un portátil de hasta 16")',
+    note: 'Decisión 12/12/2026: punto intermedio perfecto entre mesita de 40 y cómoda de 70. En madera maciza cálida con solo 35 cm de fondo, deja 38,5 cm libres ante el armario y queda 6 cm bajo el colchón.',
+    url: 'https://www.ikea.com/es/es/p/rast-comoda-3-cajones-pino-20609860/',
   },
   {
     id: 'bed1desk',
-    name: 'Escritorio MICKE 73 × 50, blanco',
+    name: 'Escritorio / tocador NORDKISA 76 × 47, bambú natural',
     seller: 'IKEA',
-    price: 49.99,
-    dims: '73 × 50 × 75 cm · cajón ancho de 62 × 36 por dentro',
-    note: 'Decisión 11/12/2026: compacto y económico para uso ocasional en el dormitorio principal (ahorra 109 € frente al TONSTAD y deja 10 cm más de desahogo junto al balcón). Alternativa con balda abierta de 85 cm: BRYTNING (59,99 €).',
-    url: 'https://www.ikea.com/es/es/p/micke-escritorio-blanco-30213076/',
+    price: 129,
+    dims: '76 × 47 × 76 cm · balda abierta + cajón pasante (cabe portátil de 13–14" en plano o hasta 15–16" en el fondo)',
+    note: 'Decisión 12/12/2026: bambú natural cálido a juego con RAST y los apliques de junco MÅNALG, evitando el exceso de blanco. Con solo 47 cm de fondo da más aire junto al balcón.',
+    url: 'https://www.ikea.com/es/es/p/nordkisa-tocador-bambu-20439472/',
   },
   {
     id: 'bed1chair',
@@ -582,7 +582,7 @@ const BED1_LAYOUTS = [
   {
     id: 'desknight',
     name: 'Escritorio, mesita y cajonera en el armario',
-    note: 'Escritorio compacto MICKE de 73 × 50 blanco en el lado del balcón, pegado a la cama, con silla giratoria ELDBERGET beige/blanco. En el lado del armario, mesita STORKLINTA de 40 (quedan 57 cm delante del armario) y una cajonera GODISHUS de 60 × 40 × 60 dentro del armario, bajo la ropa colgada.',
+    note: 'Escritorio de bambú NORDKISA (76 × 47) en el lado del balcón con silla giratoria ELDBERGET beige/blanco. En el lado del armario, cómoda de pino macizo RAST de 3 cajones (60 × 35 × 59, deja 38,5 cm delante del armario) y cajonera GODISHUS dentro del armario.',
   },
   {
     id: 'desk',

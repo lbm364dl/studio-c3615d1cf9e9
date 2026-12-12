@@ -2009,25 +2009,31 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
       }
       tag(null);
     }
-    (sym || dresser ? [] : [z1 + 0.25]).forEach((nz) => {
+    (sym || dresser ? [] : [z1 + 0.05 + 0.3]).forEach((nz) => {
+      // Cómoda IKEA RAST de 3 cajones en pino macizo natural (60 × 35 × 59 cm, 59,99 €):
+      // punto intermedio entre la mesita de 40 y la cómoda de 70; deja 38,5 cm libres ante el
+      // armario con solo 35 cm de fondo y 3 cajones interiores de 52 × 29 cm (cabe un portátil de 16").
       tag('nightstand');
-      const g = new THREE.Group();
-      g.position.set(0.26, 0, nz);
+      const g = new THREE.Group(),
+        pine = mats.pine || (mats.pine = new THREE.MeshStandardMaterial({ color: '#dfc69d', roughness: 0.72 }));
+      g.position.set(0.185, 0, nz);
       g.rotation.y = Math.PI / 2;
       parent.add(g);
-      soft(0, 0.265, 0, 0.4, 0.53, 0.5, mats.oakFoil, 0.006, true, g);
-      for (const y of [0.15, 0.39]) {
-        soft(0, y, 0.251, 0.38, 0.22, 0.006, mats.oakFoilFront, 0.003, false, g);
-        soft(0, y + 0.1, 0.252, 0.3, 0.012, 0.006, mats.dark, 0.002, false, g);
+      soft(0, 0.295, 0, 0.6, 0.59, 0.35, pine, 0.005, true, g);
+      // Reborde superior lateral característico de RAST
+      for (const sx of [-0.29, 0.29]) soft(sx, 0.596, 0, 0.02, 0.014, 0.35, pine, 0.002, false, g);
+      // 3 cajones con pomos redondos de madera
+      for (const y of [0.135, 0.31, 0.485]) {
+        soft(0, y, 0.176, 0.56, 0.165, 0.008, pine, 0.003, false, g);
+        soft(0, y + 0.084, 0.177, 0.56, 0.005, 0.004, mats.dark, 0.001, false, g);
+        cyl(0, y, 0.19, 0.015, 0.015, 0.022, pine, false, g).rotation.x = Math.PI / 2;
       }
       if (fixedDesk) {
-        // Con el aplique encima no hace falta lámpara: un libro y un vaso (atrezo).
-        soft(-0.04, 0.545, 0.02, 0.2, 0.026, 0.15, mats.linenRaw, 0.004, false, g);
-        cyl(0.11, 0.57, -0.1, 0.03, 0.026, 0.08, mats.porcelain, false, g);
+        soft(-0.08, 0.605, 0.02, 0.2, 0.024, 0.15, mats.linenRaw, 0.004, false, g);
+        cyl(0.14, 0.635, -0.06, 0.03, 0.026, 0.08, mats.porcelain, false, g);
       } else {
-        // Lámpara de mesilla (atrezo).
-        cyl(0, 0.555, 0, 0.05, 0.06, 0.05, mats.porcelain, false, g);
-        cyl(0, 0.68, 0, 0.09, 0.11, 0.16, mats.cream, false, g);
+        cyl(0, 0.615, 0, 0.05, 0.06, 0.05, mats.porcelain, false, g);
+        cyl(0, 0.74, 0, 0.09, 0.11, 0.16, mats.cream, false, g);
       }
       tag(null);
     });
@@ -2035,31 +2041,35 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     // mesa abatible NORBERG y silla plegable FRÖSVI que en el dormitorio 2. Recogidas, todo el
     // lado del balcón queda libre; la silla plegada se apoya en la pared del balcón.
     if (fixedDesk) {
-      // Escritorio compacto IKEA MICKE blanco (73 × 50 × 75 cm, 49,99 €): cajón ancho de 62 × 36
-      // para el portátil y cosas de mesilla; panel lateral en el lado del balcón y pata metálica
-      // blanca en el lado de la cama. Sin trasera para dejar accesibles los enchufes.
-      const dz = z0 - 0.07 - 0.365,
-        dx = 0.27;
+      // Escritorio/tocador IKEA NORDKISA de bambú natural (76 × 47 × 76 cm, 129 €): calidez japandi
+      // a juego con RAST y los apliques MÅNALG; hueco abierto a un lado + cajón pasante al otro
+      // (cabe un portátil de 13–14" y hasta 15–16" a lo largo del fondo), patas finas y travesaños bajos.
+      const dz = z0 - 0.06 - 0.38,
+        dx = 0.255,
+        bm = mats.bamboo || new THREE.MeshStandardMaterial({ color: '#cfa972', roughness: 0.62 });
       tag('bed1desk');
-      soft(dx, 0.735, dz, 0.5, 0.03, 0.73, mats.ikeaWhite, 0.006, true);
-      // Cajón ancho frontal (64 cm) con ranura tirador arriba
-      soft(dx + 0.02, 0.665, dz, 0.44, 0.1, 0.65, mats.ikeaWhite, 0.004, false);
-      soft(dx + 0.242, 0.665, dz, 0.006, 0.095, 0.64, mats.ikeaWhite, 0.003, false);
-      soft(dx + 0.244, 0.71, dz, 0.006, 0.01, 0.62, mats.dark, 0.002, false);
-      // Costado lleno de tablero blanco en el lado del balcón (−z) y pata tubular blanca en el lado cama (+z)
-      soft(dx, 0.36, dz - 0.35, 0.48, 0.72, 0.03, mats.ikeaWhite, 0.004, true);
-      for (const sx of [-0.22, 0.22]) soft(dx + sx, 0.36, dz + 0.345, 0.028, 0.72, 0.028, mats.ikeaWhite, 0.004, false);
-      soft(dx, 0.02, dz + 0.345, 0.46, 0.024, 0.028, mats.ikeaWhite, 0.004, false);
-      contact(dx, dz, 0.56, 0.78);
+      // Tablero superior + balda inferior del faldón + divisoria central
+      soft(dx, 0.748, dz, 0.47, 0.022, 0.76, bm, 0.004, true);
+      soft(dx, 0.625, dz, 0.44, 0.016, 0.72, bm, 0.003, false);
+      for (const sz of [-0.36, 0, 0.36]) soft(dx, 0.686, dz + sz, 0.44, 0.11, 0.016, bm, 0.002, false);
+      // Cajón en el lado cama (+z) con uñero rebajado; lado balcón (−z) queda abierto como balda
+      soft(dx + 0.005, 0.686, dz + 0.18, 0.43, 0.1, 0.34, bm, 0.003, false);
+      soft(dx + 0.222, 0.724, dz + 0.18, 0.006, 0.024, 0.045, mats.dark, 0.001, false);
+      // 4 patas cuadradas finas de bambú + travesaños bajos en laterales y trasera
+      for (const sx of [-0.215, 0.215])
+        for (const sz of [-0.36, 0.36]) soft(dx + sx, 0.37, dz + sz, 0.028, 0.74, 0.028, bm, 0.003, false);
+      for (const sz of [-0.36, 0.36]) soft(dx, 0.18, dz + sz, 0.43, 0.024, 0.02, bm, 0.002, false);
+      soft(dx - 0.215, 0.18, dz, 0.02, 0.024, 0.72, bm, 0.002, false);
+      contact(dx, dz, 0.54, 0.82);
       // Atrezo: portátil cerrado y una taza.
-      soft(dx - 0.02, 0.76, dz - 0.06, 0.23, 0.016, 0.33, mats.metal, 0.006, false);
-      cyl(dx - 0.12, 0.795, dz + 0.22, 0.04, 0.035, 0.09, mats.porcelain, false);
+      soft(dx - 0.02, 0.768, dz - 0.08, 0.23, 0.016, 0.33, mats.metal, 0.006, false);
+      cyl(dx - 0.12, 0.805, dz + 0.22, 0.04, 0.035, 0.09, mats.porcelain, false);
       // Silla giratoria IKEA ELDBERGET / MALSKÄR beige/blanco (49 €): compacta, altura regulable y ruedas.
       tag('bed1chair');
       {
         const cg = new THREE.Group(),
           shell = mats.eldberget || (mats.eldberget = fabric('#d7cebe'));
-        cg.position.set(dx + 0.38, 0, dz);
+        cg.position.set(dx + 0.37, 0, dz);
         cg.rotation.y = Math.PI / 2;
         cg.userData.seat = { kind: 'chair' };
         parent.add(cg);
