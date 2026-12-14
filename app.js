@@ -347,9 +347,9 @@ PRODUCTS.push(
     id: 'rack',
     name: 'Armario alto PAX 75 × 60 × 236 blanco con puerta espejo ÅHEIM 50 × 229 + FORSAND 25 × 229 + interior KOMPLEMENT',
     seller: 'IKEA',
-    price: 279,
+    price: 280,
     dims: '75 × 60 × 236 cm · fuera del descuelgue de la viga (deja 20 cm libres bajo la viga) · puerta espejo ÅHEIM 50×229 + puerta blanca FORSAND 25×229 con bisagras · barra 75 cm, 2 baldas, 1 cajón y 1 cesto rejilla',
-    note: 'Decisión definitiva (15/12/2026): estructura 75×58×236 blanca (904.582.35, 80 €) + puerta espejo ÅHEIM 50×229 con bisagras (s39281725, 80 €) + puerta blanca FORSAND 25×229 con bisagras (s29279474, 45 €) + interior KOMPLEMENT 75×58: barra (902.568.93, 5 €), 2× balda (902.779.61, 22 €), cajón (102.463.32, 32 €) y cesto rejilla con rieles (s99010991, 15 €). El espejo de 50 cm multiplica la luz y evita añadir espejo aparte; deja libre el hueco de 20 cm bajo la viga.',
+    note: 'Decisión definitiva (15/12/2026): estructura 75×58×236 blanca (904.582.35, 80 €) + puerta espejo ÅHEIM 50×229 con bisagras (s39281725, 80 €) + puerta blanca FORSAND 25×229 con bisagras (s29279474, 45 €) + interior KOMPLEMENT 75×58: barra 75 cm (402.568.95, 6 €), 2× balda (902.779.61, 22 €), cajón (102.463.32, 32 €) y cesto rejilla con rieles (s99010991, 15 €). El espejo de 50 cm multiplica la luz y evita añadir espejo aparte; deja libre el hueco de 20 cm bajo la viga.',
     url: 'https://www.ikea.com/es/es/p/aheim-puerta-con-bisagras-espejo-s39281725/',
   },
   {
