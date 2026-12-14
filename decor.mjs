@@ -2096,25 +2096,25 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
       // Atrezo: portátil cerrado y una taza.
       soft(dx - 0.02, 0.758, dz - 0.08, 0.23, 0.016, 0.33, mats.metal, 0.006, false);
       cyl(dx - 0.14, 0.795, dz + 0.22, 0.04, 0.035, 0.09, mats.porcelain, false);
-      // Silla tapizada IKEA TONSTAD Fridtuna beige claro / efecto roble (42 × 56 × 86 cm, 69 €):
-      // silla normal cómoda (sin ruedas) reutilizable en el salón cuando hay invitados.
+      // Silla tapizada IKEA BERGMUND efecto roble / Tibbleby beige claro (52 × 59 × 95 cm, 85 €):
+      // silla normal cómoda con respaldo alto lumbar, reutilizable en el salón cuando hay invitados.
       tag('bed1chair');
       {
         const cg = new THREE.Group(),
           uphol = mats.tonstadBeige || (mats.tonstadBeige = Object.assign(fabric('#ddd4c4'), { map: melange, bumpScale: 0.005 }));
-        cg.position.set(dx + 0.42, 0, dz);
+        cg.position.set(dx + 0.43, 0, dz);
         cg.rotation.y = Math.PI / 2;
         cg.userData.seat = { kind: 'chair' };
         parent.add(cg);
         // 4 patas efecto roble claro
-        for (const sx of [-0.18, 0.18]) {
-          rod([sx, 0.45, -0.18], [sx * 1.04, 0.01, -0.2], 0.015, mats.oakLeg, cg);
-          rod([sx, 0.45, 0.19], [sx * 1.04, 0.01, 0.24], 0.015, mats.oakLeg, cg);
+        for (const sx of [-0.21, 0.21]) {
+          rod([sx, 0.45, -0.19], [sx * 1.05, 0.01, -0.21], 0.016, mats.oakLeg, cg);
+          rod([sx, 0.45, 0.2], [sx * 1.05, 0.01, 0.26], 0.016, mats.oakLeg, cg);
         }
-        // Asiento tapizado mullido (42 × 42 cm a 47 cm) + respaldo alto totalmente tapizado hasta 86 cm
-        soft(0, 0.46, 0.01, 0.42, 0.065, 0.43, uphol, 0.022, true, cg);
-        const br = soft(0, 0.68, 0.21, 0.41, 0.39, 0.055, uphol, 0.025, true, cg);
-        br.rotation.x = 0.1;
+        // Asiento tapizado mullido (50 × 44 cm a 47 cm) + respaldo alto curvado lumbar hasta 95 cm
+        soft(0, 0.46, 0.01, 0.5, 0.075, 0.45, uphol, 0.025, true, cg);
+        const br = soft(0, 0.725, 0.22, 0.47, 0.47, 0.065, uphol, 0.028, true, cg);
+        br.rotation.x = 0.11;
       }
       tag(null);
       if (dresser) {
@@ -2357,9 +2357,18 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     desk: { x: 4.48, z: 2.1, park: [-1.21, 0.22] },
     rack: { x: 4.54, z: 3.165 },
   };
-  // Canapé Pikolin Naturbox 2.0 Natural AP 135 × 190 + colchón Sella Cell (comprado 14/12/2026).
-  tjalle({ x: 3.83, z: 0.745, L: 1.92, W: 1.37, id: 'bed2-canape', bedTag: 'bed', mattressTag: 'mattress', boxMat: mats.oak });
-  contact(3.83, 0.745, 2.04, 1.54);
+  // Canapé Pikolin Naturbox 2.0 Natural AP 135 × 190 + colchón Sella Cell (comprado 14/12/2026)
+  // + cabecero al suelo IKEA LJUSFJÄLLET 140 Knisa beige claro (145 × 5 × 114 cm, 159 €).
+  tjalle({ x: 3.8, z: 0.745, L: 1.92, W: 1.37, id: 'bed2-canape', bedTag: 'bed', mattressTag: 'mattress', boxMat: mats.oak });
+  contact(3.8, 0.745, 2.04, 1.54);
+  tag('headboard2');
+  {
+    const hbMat = mats.knisaBeige || (mats.knisaBeige = Object.assign(fabric('#dfd8cc'), { map: melange, bumpScale: 0.005 }));
+    // Patas al suelo + panel acolchado 145 × 5 × 114 cm pegado a la pared derecha (x 4,77–4,82)
+    for (const lz of [0.14, 1.35]) soft(4.795, 0.16, lz, 0.036, 0.32, 0.036, mats.dark, 0.004, false);
+    soft(4.795, 0.72, 0.745, 0.05, 0.84, 1.45, hbMat, 0.024, true);
+  }
+  tag(null);
   // Armario alto cerrado IKEA PAX 75 × 60 × 236 blanco con puertas FORSAND 50 × 229 + 25 × 229 cm
   // e interior KOMPLEMENT 75 × 58 (fuera de la viga, aprovecha toda la altura hasta el techo).
   const rack = ({ x, z, rot = 0 }) => {
@@ -2442,15 +2451,19 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     soft(-0.03, 0.235, 0.16, 0.38, 0.04, 0.26, mats.sofaGrey, 0.015, false, drawer);
     soft(0, H / 2, 0, D, H, W, mats.ikeaWhite, 0.01, true, G).visible = false;
     contact(0, 0, D + 0.1, W + 0.1, G);
-    // Dos puertas abatibles FORSAND blancas (50 × 229 lado escritorio + 25 × 229 lado puerta) clicables en el 3D.
+    // Puerta espejo ÅHEIM (50 × 229 lado escritorio) + puerta blanca FORSAND (25 × 229 lado puerta) clicables en 3D.
+    const mirrorGlass =
+      mats.paxMirror ||
+      (mats.paxMirror = new THREE.MeshStandardMaterial({ color: '#d9e3e8', metalness: 0.82, roughness: 0.09 }));
     [
-      { k: 0, w: 0.495, hingeZ: -W / 2 + 0.002, dir: 1, openSign: -1 },
-      { k: 1, w: 0.245, hingeZ: W / 2 - 0.002, dir: -1, openSign: 1 },
-    ].forEach(({ k, w, hingeZ, dir, openSign }) => {
+      { k: 0, w: 0.495, hingeZ: -W / 2 + 0.002, dir: 1, openSign: -1, mirror: true },
+      { k: 1, w: 0.245, hingeZ: W / 2 - 0.002, dir: -1, openSign: 1, mirror: false },
+    ].forEach(({ k, w, hingeZ, dir, openSign, mirror }) => {
       const dp = new THREE.Group();
       dp.position.set(front - 0.01, 0.03 + 2.29 / 2, hingeZ);
       G.add(dp);
       soft(0, 0, dir * (w / 2), 0.018, 2.29, w, mats.ikeaWhite, 0.003, false, dp);
+      if (mirror) soft(-0.01, 0, dir * (w / 2), 0.004, 2.275, w - 0.01, mirrorGlass, 0.001, false, dp);
       soft(-0.016, -0.15, dir * (w - 0.03), 0.012, 0.16, 0.012, mats.alu, 0.004, false, dp);
       register({
         id: `bed2-pax-door-${k}`,

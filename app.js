@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { furnish, bakeTexture } from './decor.mjs?v=33ddd3bde199'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
+import { furnish, bakeTexture } from './decor.mjs?v=572ef4681fb0'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
 // Techo: 2,445–2,485 medido en salón y dormitorios (02/12/2026); la cocina baja a 2,335.
 const CEIL = 2.46;
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
@@ -345,12 +345,21 @@ PRODUCTS.push(
   },
   {
     id: 'rack',
-    name: 'Armario alto PAX 75 × 60 × 236 blanco cerrado (puertas FORSAND 50 + 25 × 229 + interior KOMPLEMENT)',
+    name: 'Armario alto PAX 75 × 60 × 236 blanco con puerta espejo ÅHEIM 50 × 229 + FORSAND 25 × 229 + interior KOMPLEMENT',
     seller: 'IKEA',
-    price: 241,
-    dims: '75 × 60 × 236 cm · fuera del descuelgue de la viga (deja 20 cm libres bajo la viga) · puertas FORSAND 50×229 + 25×229 con bisagras · barra 75 cm, 2 baldas, 1 cajón y 1 cesto rejilla',
-    note: 'Decisión definitiva (14/12/2026): estructura 75×58×236 blanca (904.582.35, 80 €) + puerta FORSAND 50×229 con bisagras (s69244312, 42 €) + puerta FORSAND 25×229 con bisagras (s29279474, 45 €) + interior KOMPLEMENT 75×58: barra (902.568.93, 5 €), 2× balda (902.779.61, 22 €), cajón (102.463.32, 32 €) y cesto rejilla con rieles (s99010991, 15 €). Aprovecha toda la altura hasta el techo y deja libre el hueco de 20 cm bajo la viga junto a la puerta.',
-    url: 'https://www.ikea.com/es/es/p/pax-estructura-armario-blanco-90458235/',
+    price: 279,
+    dims: '75 × 60 × 236 cm · fuera del descuelgue de la viga (deja 20 cm libres bajo la viga) · puerta espejo ÅHEIM 50×229 + puerta blanca FORSAND 25×229 con bisagras · barra 75 cm, 2 baldas, 1 cajón y 1 cesto rejilla',
+    note: 'Decisión definitiva (15/12/2026): estructura 75×58×236 blanca (904.582.35, 80 €) + puerta espejo ÅHEIM 50×229 con bisagras (s39281725, 80 €) + puerta blanca FORSAND 25×229 con bisagras (s29279474, 45 €) + interior KOMPLEMENT 75×58: barra (902.568.93, 5 €), 2× balda (902.779.61, 22 €), cajón (102.463.32, 32 €) y cesto rejilla con rieles (s99010991, 15 €). El espejo de 50 cm multiplica la luz y evita añadir espejo aparte; deja libre el hueco de 20 cm bajo la viga.',
+    url: 'https://www.ikea.com/es/es/p/aheim-puerta-con-bisagras-espejo-s39281725/',
+  },
+  {
+    id: 'headboard2',
+    name: 'Cabecero LJUSFJÄLLET 140, Knisa beige claro (con patas al suelo)',
+    seller: 'IKEA',
+    price: 159,
+    dims: '145 cm ancho × 5 cm grosor × 114 cm alto · apoyado al suelo con patas · funda lavable',
+    note: 'Decisión definitiva (15/12/2026; ref. s69610838). Acolchado, sin taladrar pared (sujeto por el canapé Pikolin Naturbox 135×190), deja 12 cm libres a los pies de la cama.',
+    url: 'https://www.ikea.com/es/es/p/ljusfjallet-cabecero-incluye-pata-knisa-beige-claro-s69610838/',
   },
   {
     id: 'workdesk',
@@ -420,12 +429,12 @@ PRODUCTS.push(
   },
   {
     id: 'bed1chair',
-    name: 'Silla tapizada TONSTAD, Fridtuna beige claro / efecto roble (reutilizable en salón)',
+    name: 'Silla tapizada BERGMUND, efecto roble / Tibbleby beige claro (reutilizable en salón)',
     seller: 'IKEA',
-    price: 69,
-    dims: '42 × 56 × 86 cm · totalmente tapizada con funda lavable · patas efecto roble claro',
-    note: 'Decisión definitiva (14/12/2026; 33 uds en Vallecas, ref. s69596253). Silla normal cómoda (nada de ruedas de oficina): solo 42 cm de ancho para meterse limpia bajo el escritorio TONSTAD de 75 cm, y cuando vienen invitados se trae al salón haciendo juego exacto con el SALTSJÖBADEN beige, el VALTORP y la mesa Ulisse.',
-    url: 'https://www.ikea.com/es/es/p/tonstad-silla-fridtuna-beige-claro-efecto-roble-s69596253/',
+    price: 85,
+    dims: '52 × 59 × 95 cm · respaldo alto curvado con apoyo lumbar · asiento mullido · funda lavable · patas efecto roble',
+    note: 'Decisión definitiva (15/12/2026; ref. s59640421). Sustituye a la TONSTAD (probada en tienda y demasiado dura): la BERGMUND es mucho más cómoda gracias a su asiento acolchado y respaldo alto con apoyo lumbar, cabe limpia entre las patas del escritorio TONSTAD de 75 cm (64 cm libres) y se reutiliza en el salón con invitados.',
+    url: 'https://www.ikea.com/es/es/p/bergmund-silla-efecto-roble-tibbleby-beige-claro-s59640421/',
   },
   {
     id: 'dresser',
@@ -553,7 +562,7 @@ const ROOM_OF = {
     'foldchair',
   ],
   Balcón: ['balconydeck', 'balconytable', 'balconychairs', 'balconyscreen', 'balconylight'],
-  'Dormitorio 2': ['bed', 'mattress', 'rack', 'workdesk', 'workchair', 'desklamp'],
+  'Dormitorio 2': ['bed', 'mattress', 'headboard2', 'rack', 'workdesk', 'workchair', 'desklamp'],
   Cocina: ['washer', 'fridge', 'microwave', 'dishwasher'],
 };
 for (const p of PRODUCTS)
