@@ -2451,13 +2451,13 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     soft(-0.03, 0.235, 0.16, 0.38, 0.04, 0.26, mats.sofaGrey, 0.015, false, drawer);
     soft(0, H / 2, 0, D, H, W, mats.ikeaWhite, 0.01, true, G).visible = false;
     contact(0, 0, D + 0.1, W + 0.1, G);
-    // Puerta espejo ÅHEIM (50 × 229 lado escritorio) + puerta blanca FORSAND (25 × 229 lado puerta) clicables en 3D.
+    // Dos puertas espejo continuas ÅHEIM (50 × 229 lado escritorio + 25 × 229 lado puerta) con tiradores de canto BILLSBRO.
     const mirrorGlass =
       mats.paxMirror ||
       (mats.paxMirror = new THREE.MeshStandardMaterial({ color: '#d9e3e8', metalness: 0.82, roughness: 0.09 }));
     [
       { k: 0, w: 0.495, hingeZ: -W / 2 + 0.002, dir: 1, openSign: -1, mirror: true },
-      { k: 1, w: 0.245, hingeZ: W / 2 - 0.002, dir: -1, openSign: 1, mirror: false },
+      { k: 1, w: 0.245, hingeZ: W / 2 - 0.002, dir: -1, openSign: 1, mirror: true },
     ].forEach(({ k, w, hingeZ, dir, openSign, mirror }) => {
       const dp = new THREE.Group();
       dp.position.set(front - 0.01, 0.03 + 2.29 / 2, hingeZ);

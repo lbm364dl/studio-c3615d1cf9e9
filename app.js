@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { furnish, bakeTexture } from './decor.mjs?v=572ef4681fb0'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
+import { furnish, bakeTexture } from './decor.mjs?v=19321fcf0515'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
 // Techo: 2,445–2,485 medido en salón y dormitorios (02/12/2026); la cocina baja a 2,335.
 const CEIL = 2.46;
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
@@ -345,11 +345,11 @@ PRODUCTS.push(
   },
   {
     id: 'rack',
-    name: 'Armario alto PAX 75 × 60 × 236 blanco con puerta espejo ÅHEIM 50 × 229 + FORSAND 25 × 229 + interior KOMPLEMENT',
+    name: 'Armario alto PAX 75 × 60 × 236 blanco con 2 puertas espejo ÅHEIM (50 + 25) + interior KOMPLEMENT',
     seller: 'IKEA',
-    price: 280,
-    dims: '75 × 60 × 236 cm · fuera del descuelgue de la viga (deja 20 cm libres bajo la viga) · puerta espejo ÅHEIM 50×229 + puerta blanca FORSAND 25×229 con bisagras · barra 75 cm, 2 baldas, 1 cajón y 1 cesto rejilla',
-    note: 'Decisión definitiva (15/12/2026): estructura 75×58×236 blanca (904.582.35, 80 €) + puerta espejo ÅHEIM 50×229 con bisagras (s39281725, 80 €) + puerta blanca FORSAND 25×229 con bisagras (s29279474, 45 €) + interior KOMPLEMENT 75×58: barra 75 cm (402.568.95, 6 €), 2× balda (902.779.61, 22 €), cajón (102.463.32, 32 €) y cesto rejilla con rieles (s99010991, 15 €). El espejo de 50 cm multiplica la luz y evita añadir espejo aparte; deja libre el hueco de 20 cm bajo la viga.',
+    price: 304,
+    dims: '75 × 60 × 236 cm · fuera del descuelgue de la viga (deja 20 cm libres bajo la viga) · 2 puertas espejo continuas ÅHEIM 50×229 + 25×229 con bisagras y tiradores de canto BILLSBRO · barra 75 cm, 3 baldas y 1 cajón cerrado',
+    note: 'Decisión definitiva (15/12/2026): estructura 75×58×236 blanca (904.582.35, 80 €) + puerta espejo ÅHEIM 50×229 con bisagras (s39281725, 80 €) + puerta espejo ÅHEIM 25×229 con bisagras (s69281719, 65 €) + tiradores de canto BILLSBRO blanco 120 mm (503.343.03, 8 €) + interior KOMPLEMENT 75×58: barra 75 cm (402.568.95, 6 €), 3× balda (902.779.61, 33 €) y cajón cerrado (102.463.32, 32 €). Todo el frente de 75 × 229 cm en espejo continuo sin marco disimula la asimetría 50/25 y multiplica la luz; deja libre el hueco de 20 cm bajo la viga.',
     url: 'https://www.ikea.com/es/es/p/aheim-puerta-con-bisagras-espejo-s39281725/',
   },
   {
