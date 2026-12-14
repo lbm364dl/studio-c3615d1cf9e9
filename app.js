@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { furnish, bakeTexture } from './decor.mjs?v=3326758f3ebf'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
+import { furnish, bakeTexture } from './decor.mjs?v=33ddd3bde199'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
 // Techo: 2,445–2,485 medido en salón y dormitorios (02/12/2026); la cocina baja a 2,335.
 const CEIL = 2.46;
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
@@ -34,12 +34,12 @@ const state = { ...defaults, ...saved };
 const PRODUCTS = [
   {
     id: 'sofasalt',
-    name: 'Sofá cama SALTSJÖBADEN, Vittangi beige claro / blanco (185 cm, 161 entre brazos)',
+    name: 'Sofá cama SALTSJÖBADEN, Fridtuna beige claro (185 cm, 161 entre brazos)',
     seller: 'IKEA',
-    price: 699,
+    price: 899,
     dims: '185 × 105 × 100 cm · brazos rectos de 13 cm (161 cm libres entre brazos) · asiento a 46 cm con muelles ensacados · abierto ~208 cm · cama king de 161 × 198 cm · almacenaje bajo la cama',
-    note: 'Decisión definitiva (probado y aprobado en tienda el 12/12/2026). Vittangi beige claro (ref. s59621432; mismo precio 699 € que Blekinge blanco, más cálido y sufrido para el día a día). En casa va pegado a la pared del baño, lo que sujeta los cojines de respaldo (100 cm) mucho mejor que en exposición; se puede añadir un cojín rulo cervical si se busca más apoyo de cabeza. Brazos de 13 cm, 161 cm útiles (3 adultos), cama king 161 × 198 cm con muelles ensacados y funda lavable. Puerta de entrada libre (90°) en los cinco modos.',
-    url: 'https://www.ikea.com/es/es/p/saltsjobaden-sofa-cama-2-plazas-vittangi-beige-claro-blanco-s59621432/',
+    note: 'Decisión definitiva (14/12/2026): funda lisa Fridtuna beige claro (ref. s09602704, misma tela que la silla TONSTAD; alternativa económica Vittangi beige claro/blanco a 699 €, s59621432). En casa va pegado a la pared del baño, lo que sujeta los cojines de respaldo (100 cm) mucho mejor que en exposición. Brazos de 13 cm, 161 cm útiles (3 adultos), cama king 161 × 198 cm con muelles ensacados y funda lavable. Puerta de entrada libre (90°) en los cinco modos.',
+    url: 'https://www.ikea.com/es/es/p/saltsjobaden-sofa-cama-2-plazas-fridtuna-beige-claro-s09602704/',
   },
   {
     id: 'ulisse',
@@ -186,12 +186,12 @@ const PRODUCTS = [
   },
   {
     id: 'shoe',
-    name: 'Zapatero BISSA, blanco mate (2 compartimentos)',
+    name: 'Zapatero volado BESTÅ 60 × 22 × 64 cm, puerta palillería BJÖRKÖVIKEN chapa roble',
     seller: 'IKEA',
-    price: 39.99,
-    dims: '49 × 28 × 93 cm · acabado blanco mate limpio',
-    note: 'Decisión 14/12/2026: cambiado de efecto roble a blanco mate (ref. 705.302.56, 88 uds en Vallecas) para evitar la veta artificial y fundirse limpio con la pared blanca detrás de la puerta, dejando la madera real al BESTÅ y la Ulisse. Fijar a la pared.',
-    url: 'https://www.ikea.com/es/es/p/bissa-zapatero-2-compartimentos-blanco-70530256/',
+    price: 105,
+    dims: '60 × 22 × 64 cm · estructura blanca 60×20×64 (602.459.19, 25 €) + riel pared (704.883.18, 5 €) + puerta BJÖRKÖVIKEN chapa roble 60×64 (606.386.10, 45 €) + bisagras cierre suave/presión (802.612.58, 15 €) + 3× balda 56×16 (402.955.52, 15 €)',
+    note: 'Decisión definitiva (14/12/2026): hermano gemelo exacto del mueble volado de la tele con la misma puerta de palillería vertical BJÖRKÖVIKEN de chapa de roble. Encaja en los 65 cm de la pared de la puerta con solo 22 cm de fondo (6 cm menos que el BISSA), colgado a 25 cm del suelo sin patas y con bisagras en el lado de la puerta para abrir hacia el centro sin rozar el mueble de TV. Caben 6–8 pares de lado.',
+    url: 'https://www.ikea.com/es/es/p/bjorkoviken-puerta-chapa-roble-60638610/',
   },
   {
     id: 'coatrack',
@@ -345,12 +345,12 @@ PRODUCTS.push(
   },
   {
     id: 'rack',
-    name: 'Armario PAX 100 × 60 × 201 blanco cerrado con 2 puertas FORSAND 50 × 195 + interior KOMPLEMENT',
+    name: 'Armario alto PAX 75 × 60 × 236 blanco cerrado (puertas FORSAND 50 + 25 × 229 + interior KOMPLEMENT)',
     seller: 'IKEA',
-    price: 243,
-    dims: '100 × 60 × 201 cm · cabe bajo la viga de 217 cm · 2 puertas simétricas FORSAND 50×195 con bisagras · barra 100 cm, 2 baldas, 1 cajón y 1 cesto rejilla',
-    note: 'Decisión definitiva (14/12/2026; 100 % en stock en Vallecas y −8 € frente al 75×236): estructura 100×58×201 (704.582.03, 80 €) + 2× puerta FORSAND 50×195 con bisagras (s09244310, 74 €) + barra KOMPLEMENT (302.568.91, 9 €) + 2× balda (702.779.57, 26 €) + cajón (902.463.52, 37 €) + cesto rejilla (s99010986, 17 €). Recupera los 19 cm muertos bajo la viga, da +14 % de capacidad y elimina la puerta rara de 25 cm.',
-    url: 'https://www.ikea.com/es/es/p/pax-estructura-armario-blanco-70458203/',
+    price: 241,
+    dims: '75 × 60 × 236 cm · fuera del descuelgue de la viga (deja 20 cm libres bajo la viga) · puertas FORSAND 50×229 + 25×229 con bisagras · barra 75 cm, 2 baldas, 1 cajón y 1 cesto rejilla',
+    note: 'Decisión definitiva (14/12/2026): estructura 75×58×236 blanca (904.582.35, 80 €) + puerta FORSAND 50×229 con bisagras (s69244312, 42 €) + puerta FORSAND 25×229 con bisagras (s29279474, 45 €) + interior KOMPLEMENT 75×58: barra (902.568.93, 5 €), 2× balda (902.779.61, 22 €), cajón (102.463.32, 32 €) y cesto rejilla con rieles (s99010991, 15 €). Aprovecha toda la altura hasta el techo y deja libre el hueco de 20 cm bajo la viga junto a la puerta.',
+    url: 'https://www.ikea.com/es/es/p/pax-estructura-armario-blanco-90458235/',
   },
   {
     id: 'workdesk',
@@ -402,12 +402,12 @@ PRODUCTS.push(
   },
   {
     id: 'nightstand',
-    name: 'Cómoda moderna BESTÅ / HEDEVIKEN 60 × 42 × 66 cm, 100 % chapa de roble natural (2 cajones sin tiradores)',
+    name: 'Cómoda moderna BESTÅ / HEDEVIKEN 60 × 42 × 66 cm, 100 % chapa de roble natural (7 piezas IKEA)',
     seller: 'IKEA',
     price: 175,
     dims: '60 × 42 × 66,2 cm · estructura efecto roble (102.473.79, 25 €) + panel superior chapa roble (205.199.73, 30 €) + cajones efecto roble 15/25 cm (503.515.14 / 603.515.18, 25 €) + 2× riel presión (304.883.15, 20 €) + frentes HEDEVIKEN chapa de roble natural 26/38 cm (804.917.11 / 004.917.05, 75 €)',
-    note: 'Decisión definitiva (14/12/2026; 100 % en stock en Vallecas). Toda en madera natural (chapa de roble cepillado sin nada de blanco) haciendo juego exacto con el canapé Pikolin Naturbox 2.0 Natural y el escritorio TONSTAD. Sin tiradores (apertura push-open), altura 66 cm casi al ras de la cama (61,5 cm), deja 41,5 cm libres ante el armario y guarda un portátil de 16". Alternativa más económica en melamina fresno (frentes FÄNRIK 705.903.87 + 905.903.86): 125 €.',
-    url: 'https://www.ikea.com/es/es/p/hedeviken-puerta-frente-cajon-chapa-roble-00491705/',
+    note: 'Combinación a medida de 7 piezas sueltas de IKEA (el enlace abre la estructura base 102.473.79; añade al carrito las 7 referencias de arriba). Toda en madera natural (chapa de roble mate sin nada blanco) a juego con el canapé Pikolin Naturbox 2.0 Natural y el escritorio TONSTAD (mucho más moderna que la melamina amarillenta de STORKLINTA). Sin tiradores (push-open), altura 66 cm bajo el enchufe, deja 41,5 cm libres ante el armario y guarda un portátil de 16".',
+    url: 'https://www.ikea.com/es/es/p/besta-estructura-efecto-roble-tinte-blanco-10247379/',
   },
   {
     id: 'bed1desk',
@@ -448,13 +448,13 @@ PRODUCTS.push(
   },
   {
     id: 'walllamp',
-    name: 'Aplique AKTERSPRING instalación fija, vidrio blanco ópalo / latón (+ bombilla LED SOLHETTA E14)',
+    name: 'Aplique vertical NYMÅNE instalación fija, blanco mate (+ 2× bombilla LED SOLHETTA GU10 345 lm)',
     seller: 'IKEA',
-    price: 17.48,
+    price: 23.97,
     qty: 2,
-    dims: 'Ø15 × 17 cm fondo · vidrio soplado blanco ópalo + latón cepillado · incluye bombilla LED E14 470 lm (705.839.66, 2,49 €)',
-    note: 'Decisión definitiva (14/12/2026; 11 uds en Vallecas, ref. 006.143.15). Sustituye a MÅNALG (35 cm, que solapaba 7 cm por lado con el cabecero LJUSFJÄLLET de 165 cm). Con Ø15 cm sobre salidas a 186 cm deja 171 cm libres entre globos: cero choques con el cabecero a cualquier altura, look más moderno y ahorra 25 €.',
-    url: 'https://www.ikea.com/es/es/p/akterspring-aplique-instalacion-fija-blanco-opalo-vidrio-chapado-laton-00614315/',
+    dims: 'Ø7 × 34 cm alto × 10 cm fondo · luz indirecta arriba/abajo (up & down) · incluye 2× LED GU10 345 lm 2700K (205.840.96, 1,99 €/ud.) = ~690 lm por aplique',
+    note: 'Decisión definitiva (14/12/2026; ref. 603.978.61). Cilindro arquitectónico blanco mate ultramoderno: deja 179 cm libres entre apliques sobre salidas a 186 cm (7 cm de margen a cada lado del cabecero LJUSFJÄLLET de 165 cm), da luz cálida abundante arriba y abajo sin deslumbrar tumbado y sirve para lectura nocturna.',
+    url: 'https://www.ikea.com/es/es/p/nymane-aplique-pared-vertical-blanco-60397861/',
   },
   {
     id: 'projector',

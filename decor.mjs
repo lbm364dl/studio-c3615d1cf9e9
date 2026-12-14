@@ -1628,22 +1628,58 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     tag(null);
   }
   {
-    // Zapatero IKEA BISSA, blanco mate (705.302.56): 49 × 28 × 93 cm, dos frentes abatibles.
-    // Se funde limpio con la pared blanca detrás de la puerta de entrada sin chocar con la chapa de roble.
+    // Zapatero volado IKEA BESTÅ 60 × 22 × 64 cm en la pared junto a la puerta de entrada (tramo de 65 cm),
+    // colgado a 25 cm del suelo (y 0,25–0,89, alineado con el mueble volado de la tele) con la misma
+    // puerta de palillería vertical BJÖRKÖVIKEN chapa de roble (606.386.10, 60 × 64 cm).
     tag('shoe');
-    const bMat = va ? mats.ikeaWhite : mats.oakFoil,
-      bFront = va ? mats.ikeaWhite : mats.oakFoilFront;
-    soft(2.195, 0.465, 7.08, 0.49, 0.93, 0.28, bMat, 0.006);
-    [0.3, 0.7].forEach((y, k) => {
-      const front = new THREE.Group();
-      front.position.set(2.195, y - 0.185, 6.936);
-      parent.add(front);
-      soft(0, 0.185, 0, 0.43, 0.37, 0.012, bFront, 0.004, false, front);
-      soft(0, 0.38, 0.002, 0.41, 0.012, 0.01, mats.dark, 0.003, false, front);
-      soft(0, 0.12, 0.07, 0.4, 0.012, 0.13, mats.dark, 0.003, false, front);
-      register({ id: `shoe-front-${k}`, kind: 'tilt', object: front, open: -0.6 });
-    });
-    soft(2.195, 0.03, 6.945, 0.45, 0.05, 0.006, mats.dark, 0.002, false);
+    if (va) {
+      const sw = 0.6,
+        sd = 0.2,
+        sh = 0.64,
+        sy0 = 0.25,
+        syc = sy0 + sh / 2,
+        sx = 2.225,
+        szBack = 7.22,
+        slatDark = mats.slatDark || (mats.slatDark = new THREE.MeshStandardMaterial({ color: '#4a3a28', roughness: 0.72 }));
+      // Carcasa blanca hueca (tapa, base, laterales, trasera y 3 baldas interiores)
+      soft(sx, sy0 + 0.009, szBack - sd / 2, sw, 0.018, sd, mats.white, 0.003);
+      soft(sx, sy0 + sh - 0.009, szBack - sd / 2, sw, 0.018, sd, mats.white, 0.003);
+      soft(sx - sw / 2 + 0.009, syc, szBack - sd / 2, 0.018, sh - 0.036, sd, mats.white, 0.003);
+      soft(sx + sw / 2 - 0.009, syc, szBack - sd / 2, 0.018, sh - 0.036, sd, mats.white, 0.003);
+      soft(sx, syc, szBack - 0.006, sw - 0.036, sh - 0.036, 0.008, mats.white, 0.002, false);
+      for (const shY of [sy0 + 0.16, sy0 + 0.32, sy0 + 0.48])
+        soft(sx, shY, szBack - sd / 2 + 0.01, sw - 0.038, 0.014, sd - 0.03, mats.white, 0.002, false);
+      // Puerta abatible BJÖRKÖVIKEN chapa de roble (60 × 64 cm), bisagras en el lado de la puerta (x = sx + sw/2)
+      // para abrir hacia el centro sin rozar nunca el mueble volado de la tele ni el perchero.
+      const doorPivot = new THREE.Group();
+      doorPivot.position.set(sx + sw / 2 - 0.004, syc, szBack - sd - 0.01);
+      parent.add(doorPivot);
+      soft(-sw / 2 + 0.004, 0, 0, sw - 0.008, sh - 0.006, 0.016, slatDark, 0.002, false, doorPivot);
+      for (let i = 0; i < 16; i++) {
+        const lx = -(0.018 + i * 0.037);
+        soft(lx, 0, -0.008, 0.026, sh - 0.008, 0.009, mats.oak, 0.002, false, doorPivot);
+      }
+      register({
+        id: 'shoe-front-0',
+        kind: 'custom',
+        object: doorPivot,
+        apply: (v) => {
+          doorPivot.rotation.y = 1.65 * v;
+        },
+      });
+    } else {
+      soft(2.195, 0.465, 7.08, 0.49, 0.93, 0.28, mats.oakFoil, 0.006);
+      [0.3, 0.7].forEach((y, k) => {
+        const front = new THREE.Group();
+        front.position.set(2.195, y - 0.185, 6.936);
+        parent.add(front);
+        soft(0, 0.185, 0, 0.43, 0.37, 0.012, mats.oakFoilFront, 0.004, false, front);
+        soft(0, 0.38, 0.002, 0.41, 0.012, 0.01, mats.dark, 0.003, false, front);
+        soft(0, 0.12, 0.07, 0.4, 0.012, 0.13, mats.dark, 0.003, false, front);
+        register({ id: `shoe-front-${k}`, kind: 'tilt', object: front, open: -0.6 });
+      });
+      soft(2.195, 0.03, 6.945, 0.45, 0.05, 0.006, mats.dark, 0.002, false);
+    }
     tag(null);
     // Rincón de red encima del zapatero solo en las propuestas antiguas; en 'va' va oculto dentro
     // del módulo central del mueble volado BESTÅ 180 bajo la tele, dejando el zapatero despejado.
@@ -1972,22 +2008,26 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
       tag(null);
     }
     // Apliques IKEA AKTERSPRING instalación fija (Ø15 × 17 cm fondo, vidrio blanco ópalo + latón cepillado):
-    // centrados en las dos salidas de cable (z 0,90 y 2,76 → 171 cm libres entre globos, cero choque con LJUSFJÄLLET 165 cm).
+    // Dos apliques verticales IKEA NYMÅNE blanco mate (603.978.61, Ø7 × 34 cm, 2× GU10 arriba/abajo)
+    // centrados en las dos salidas de cable (z 0,90 y 2,76 → 179 cm libres, 7 cm de margen al cabecero LJUSFJÄLLET 165 cm).
     tag('walllamp');
     {
-      const brass = mats.brass || (mats.brass = new THREE.MeshStandardMaterial({ color: '#c8a862', metalness: 0.75, roughness: 0.28 })),
-        opal =
-          mats.opalGlass ||
-          (mats.opalGlass = new THREE.MeshStandardMaterial({
-            color: '#fffbf2',
-            roughness: 0.22,
-            emissive: '#ffe7b8',
-            emissiveIntensity: 0.45,
-          }));
+      const glow =
+        mats.warmGlow ||
+        (mats.warmGlow = new THREE.MeshStandardMaterial({
+          color: '#fff8e6',
+          roughness: 0.25,
+          emissive: '#ffdf9e',
+          emissiveIntensity: 0.65,
+        }));
       for (const lz of [0.9, 2.76]) {
-        cyl(0.01, 1.22, lz, 0.05, 0.05, 0.016, brass, false).rotation.z = Math.PI / 2;
-        cyl(0.045, 1.22, lz, 0.009, 0.009, 0.06, brass, false).rotation.z = Math.PI / 2;
-        ball(0.1, 1.22, lz, 0.072, 0.072, 0.072, opal);
+        // Placa mural discreta + brazo corto + cilindro vertical blanco mate (Ø7 × 34 cm, y 1,05–1,39)
+        soft(0.012, 1.22, lz, 0.016, 0.11, 0.055, mats.ikeaWhite, 0.003, false);
+        soft(0.036, 1.22, lz, 0.036, 0.022, 0.022, mats.ikeaWhite, 0.002, false);
+        cyl(0.068, 1.22, lz, 0.035, 0.035, 0.34, mats.ikeaWhite, true);
+        // Difusores cálidos arriba y abajo del tubo (2× GU10)
+        cyl(0.068, 1.391, lz, 0.031, 0.031, 0.006, glow, false);
+        cyl(0.068, 1.049, lz, 0.031, 0.031, 0.006, glow, false);
       }
     }
     tag(null);
@@ -2311,16 +2351,17 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
   // cuando la mesa sube (en el sistema de la mesa: x hacia el fondo de la mesa, z a lo largo) y
   // `shift`, cuánto se sienta uno desviado del centro de la mesa.
   const plan = {
-    // PAX de 201 cm de alto SÍ cabe bajo el descuelgue del techo (2,17 m, 19 cm): va pegado a la
-    // pared de la puerta con 100 cm completos de ancho (z 2,735–3,735), dejando 120 cm para TROTTEN.
+    // PAX alto de 75 × 60 × 236 cm fuera del descuelgue de la viga (que sale 19 cm de la pared de la puerta):
+    // va de z 2,79 a 3,54 (centro 3,165), dejando libre el rincón de 20 cm bajo la viga (z 3,54–3,74)
+    // y 9 cm de respiro hasta el escritorio TROTTEN (z 1,50–2,70).
     desk: { x: 4.48, z: 2.1, park: [-1.21, 0.22] },
-    rack: { x: 4.54, z: 3.235 },
+    rack: { x: 4.54, z: 3.165 },
   };
   // Canapé Pikolin Naturbox 2.0 Natural AP 135 × 190 + colchón Sella Cell (comprado 14/12/2026).
   tjalle({ x: 3.83, z: 0.745, L: 1.92, W: 1.37, id: 'bed2-canape', bedTag: 'bed', mattressTag: 'mattress', boxMat: mats.oak });
   contact(3.83, 0.745, 2.04, 1.54);
-  // Armario cerrado IKEA PAX 100 × 60 × 201 blanco con 2 puertas simétricas FORSAND 50 × 195 cm
-  // e interior KOMPLEMENT 100 × 58 (cabe bajo la viga de 217 cm sin hueco muerto).
+  // Armario alto cerrado IKEA PAX 75 × 60 × 236 blanco con puertas FORSAND 50 × 229 + 25 × 229 cm
+  // e interior KOMPLEMENT 75 × 58 (fuera de la viga, aprovecha toda la altura hasta el techo).
   const rack = ({ x, z, rot = 0 }) => {
     const G = new THREE.Group();
     G.position.set(x, 0, z);
@@ -2328,14 +2369,14 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     parent.add(G);
     tag('rack');
     const D = 0.58,
-      W = 1.0,
-      H = 2.01,
+      W = 0.75,
+      H = 2.36,
       front = -D / 2,
       inner = W - 0.04,
       clothes = [mats.moss, mats.cream, mats.dark, mats.ochre, mats.sofaGrey, mats.sage, mats.upholstery],
       garment = (gz, hang, half, mat) => {
         const shape = new THREE.Shape();
-        rod([0, 1.725, gz], [0, 1.66, gz], 0.003, mats.alu, G);
+        rod([0, 1.945, gz], [0, 1.88, gz], 0.003, mats.alu, G);
         shape.moveTo(-0.035, 0);
         shape.lineTo(0.035, 0);
         shape.lineTo(half, -0.075);
@@ -2355,13 +2396,13 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
           }),
           mat,
           0,
-          1.66,
+          1.88,
           gz - 0.007,
           false,
           G,
         );
       },
-      pile = (pz, y, n, w = 0.28) => {
+      pile = (pz, y, n, w = 0.24) => {
         for (let i = 0; i < n; i++)
           soft(
             -0.03,
@@ -2381,36 +2422,36 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     soft(D / 2 - 0.006, H / 2, 0, 0.006, H, inner, mats.ikeaWhite, 0.002, false, G);
     soft(0, H - 0.009, 0, D, 0.018, inner, mats.ikeaWhite, 0.003, false, G);
     soft(0, 0.035, 0, D, 0.07, inner, mats.ikeaWhite, 0.003, false, G);
-    for (const y of [1.8, 0.58, 0.3]) soft(0, y, 0, D - 0.02, 0.018, inner, mats.ikeaWhite, 0.003, false, G);
-    rod([0, 1.73, -inner / 2], [0, 1.73, inner / 2], 0.012, mats.alu, G);
-    // 1 metro entero de barra: prendas largas a la izquierda y cortas a la derecha
-    [1.12, 1.04, 1.15, 1.02, 1.08].forEach((hang, i) => garment(-0.4 + i * 0.075, hang, 0.22, clothes[(i * 3) % 7]));
-    [0.68, 0.62, 0.66, 0.6, 0.64, 0.67].forEach((hang, i) =>
-      garment(0.02 + i * 0.07, hang, 0.2 - (i % 2) * 0.012, clothes[(i * 2 + 1) % 7]),
+    for (const y of [2.05, 0.62, 0.32]) soft(0, y, 0, D - 0.02, 0.018, inner, mats.ikeaWhite, 0.003, false, G);
+    rod([0, 1.95, -inner / 2], [0, 1.95, inner / 2], 0.012, mats.alu, G);
+    // 75 cm de barra: prendas largas a la izquierda y cortas a la derecha
+    [1.12, 1.04, 1.15, 1.02].forEach((hang, i) => garment(-0.28 + i * 0.075, hang, 0.22, clothes[(i * 3) % 7]));
+    [0.68, 0.62, 0.66, 0.6].forEach((hang, i) =>
+      garment(0.05 + i * 0.07, hang, 0.2 - (i % 2) * 0.012, clothes[(i * 2 + 1) % 7]),
     );
-    pile(0.24, 0.589, 7, 0.34);
-    pile(-0.22, 0.309, 4, 0.34);
-    pile(0.22, 0.309, 4, 0.34);
-    soft(0, 1.89, -0.2, 0.4, 0.14, 0.38, mats.oakFoil, 0.008, false, G);
-    soft(0, 1.88, 0.22, 0.36, 0.11, 0.3, mats.cream, 0.03, false, G);
+    pile(0.16, 0.629, 7, 0.28);
+    pile(-0.16, 0.329, 4, 0.28);
+    pile(0.16, 0.329, 4, 0.28);
+    soft(0, 2.16, -0.14, 0.4, 0.16, 0.3, mats.oakFoil, 0.008, false, G);
+    soft(0, 2.14, 0.17, 0.36, 0.12, 0.24, mats.cream, 0.03, false, G);
     const drawer = new THREE.Group();
     G.add(drawer);
     soft(front + 0.009, 0.18, 0, 0.018, 0.2, inner - 0.006, mats.ikeaWhite, 0.004, false, drawer);
     soft(0, 0.15, 0, D - 0.06, 0.13, inner - 0.05, mats.ikeaWhite, 0.004, false, drawer);
-    soft(-0.03, 0.235, -0.22, 0.38, 0.04, 0.32, mats.cream, 0.015, false, drawer);
-    soft(-0.03, 0.235, 0.22, 0.38, 0.04, 0.32, mats.sofaGrey, 0.015, false, drawer);
+    soft(-0.03, 0.235, -0.16, 0.38, 0.04, 0.26, mats.cream, 0.015, false, drawer);
+    soft(-0.03, 0.235, 0.16, 0.38, 0.04, 0.26, mats.sofaGrey, 0.015, false, drawer);
     soft(0, H / 2, 0, D, H, W, mats.ikeaWhite, 0.01, true, G).visible = false;
     contact(0, 0, D + 0.1, W + 0.1, G);
-    // Dos puertas abatibles simétricas FORSAND blancas (50 × 195 + 50 × 195 cm) clicables en el 3D.
+    // Dos puertas abatibles FORSAND blancas (50 × 229 lado escritorio + 25 × 229 lado puerta) clicables en el 3D.
     [
       { k: 0, w: 0.495, hingeZ: -W / 2 + 0.002, dir: 1, openSign: -1 },
-      { k: 1, w: 0.495, hingeZ: W / 2 - 0.002, dir: -1, openSign: 1 },
+      { k: 1, w: 0.245, hingeZ: W / 2 - 0.002, dir: -1, openSign: 1 },
     ].forEach(({ k, w, hingeZ, dir, openSign }) => {
       const dp = new THREE.Group();
-      dp.position.set(front - 0.01, 0.03 + 1.95 / 2, hingeZ);
+      dp.position.set(front - 0.01, 0.03 + 2.29 / 2, hingeZ);
       G.add(dp);
-      soft(0, 0, dir * (w / 2), 0.018, 1.95, w, mats.ikeaWhite, 0.003, false, dp);
-      soft(-0.016, -0.05, dir * (w - 0.03), 0.012, 0.16, 0.012, mats.alu, 0.004, false, dp);
+      soft(0, 0, dir * (w / 2), 0.018, 2.29, w, mats.ikeaWhite, 0.003, false, dp);
+      soft(-0.016, -0.15, dir * (w - 0.03), 0.012, 0.16, 0.012, mats.alu, 0.004, false, dp);
       register({
         id: `bed2-pax-door-${k}`,
         kind: 'custom',
