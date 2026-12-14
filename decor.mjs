@@ -809,12 +809,11 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     alvdalen({ backX: 4.58, zc: 5.63, open: alvBed || (ea && tgBed) });
   } else if (va) {
     // IKEA SALTSJÖBADEN (185 × 105 × 100 cm, asiento a 46 cm, brazos rectos de 13 cm → 161 cm libres
-    // entre brazos para 3 personas). Funda Blekinge blanco (100 % algodón desenfundable y lavable;
-    // también disponible en Vittangi beige claro/blanco al mismo precio, 699 €). Patas de madera maciza
-    // clara + ruedecillas delanteras ocultas. Colocado de z 4,76 a 6,61 (centro 5,685). Desplegado hacia
-    // delante: cama king size de 161 × 198 cm (z 4,88–6,49, fondo abierto ~208 cm → x_local 2,50–4,58).
+    // entre brazos para 3 personas). Funda Vittangi beige claro/blanco (desenfundable y lavable, 699 €).
+    // Patas de madera maciza clara + ruedecillas delanteras ocultas. Colocado de z 4,76 a 6,61 (centro 5,685).
+    // Desplegado hacia delante: cama king size de 161 × 198 cm (z 4,88–6,49, fondo abierto ~208 cm → x_local 2,50–4,58).
     // Puerta de entrada libre (90°) siempre y cajón de almacenaje bajo la cama.
-    const sf = mats.sofaSalt || (mats.sofaSalt = Object.assign(fabric('#ebe6dc'), { map: melange, bumpScale: 0.005 })),
+    const sf = mats.sofaSalt || (mats.sofaSalt = Object.assign(fabric('#e6dfd2'), { map: melange, bumpScale: 0.005 })),
       zc = 5.685,
       backX = 4.58;
     tag('sofasalt');
@@ -1075,11 +1074,10 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
       soft(2.107, 1.2, 4.04, 0.002, 0.3, 0.035, mats.dark, 0.001, false);
     }
     if (va) {
-      // Mueble volado IKEA BESTÅ 180 × 22 × 38 cm (blanco + 3 puertas BJÖRKÖVIKEN de palillería
-      // vertical de chapa de roble, 225 €). Colgado a 25 cm del suelo (y 0,25–0,63 → 22 cm libres
-      // bajo la tele de 65"), de z 4,76 a 6,56 (sobresale 18 cm simétricos a cada lado de la tele).
-      // Interior hueco en 3 módulos de 56 × 18 × 34 cm con 3 puertas clicables que se abren;
-      // el módulo central aloja el router (de pie con antenas), el mini-PC y la regleta de 6 tomas.
+      // Mueble volado IKEA BESTÅ 180 × 22 × 38 cm (blanco + 2 puertas laterales BJÖRKÖVIKEN de palillería
+      // vertical de chapa de roble + módulo central ABIERTO para ventilación 100 % natural, 180 €).
+      // Colgado a 25 cm del suelo (y 0,25–0,63 → 22 cm libres bajo la tele de 65"), de z 4,76 a 6,56.
+      // El módulo central abierto (sin puerta ni trasera fina) aloja router, mini-PC y regleta sin calor ni taladros.
       tag('tvunit');
       const bw = 1.8,
         bd = 0.2,
@@ -1092,13 +1090,12 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
       soft(1.9 + bd / 2, by0 + bh - 0.009, tvZ, bd, 0.018, bw, mats.white, 0.003);
       for (const lz of [bz0 + 0.009, bz0 + 0.6, bz0 + 1.2, bz0 + bw - 0.009])
         soft(1.9 + bd / 2, byc, lz, bd, bh - 0.036, 0.018, mats.white, 0.002);
-      // Trasera cerrada en módulos laterales; el central queda abierto atrás para ventilación y cables
+      // Trasera cerrada en módulos laterales; el central queda abierto delante y atrás para ventilación y cables
       for (const cz of [bz0 + 0.3, bz0 + 1.5]) {
         soft(1.906, byc, cz, 0.012, bh - 0.036, 0.564, mats.white, 0.001, false);
-        // Balda interior en los dos módulos laterales
         soft(1.9 + bd / 2 - 0.005, byc, cz, bd - 0.025, 0.016, 0.564, mats.white, 0.002, false);
       }
-      // Interior del módulo central (z 5,36–5,96): router de pie, mini-PC y regleta de 6 tomas
+      // Interior del módulo central ABIERTO (z 5,36–5,96): balda blanca intermedia, router de pie, mini-PC y regleta
       {
         const plastic = (color, roughness) => new THREE.MeshStandardMaterial({ color, roughness }),
           shell = plastic('#3a3d42', 0.55),
@@ -1108,7 +1105,7 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
           lan = plastic('#e3c02f', 0.6),
           silver = plastic('#c6c8ca', 0.4),
           floorY = by0 + 0.018;
-        // Router en paralelo a la pared (ocupa solo 9 cm de fondo dentro de los 18 cm útiles)
+        // Router en paralelo a la pared en la mitad derecha del hueco abierto (ventilación total)
         const rx = 1.98,
           rz = tvZ + 0.14;
         soft(rx, floorY + 0.007, rz, 0.09, 0.014, 0.13, shell, 0.004, false);
@@ -1125,21 +1122,20 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
         soft(px, floorY + 0.024, pz, 0.125, 0.042, 0.125, silver, 0.008, false);
         soft(px + 0.0625, floorY + 0.024, pz, 0.002, 0.03, 0.115, gloss, 0.001, false);
         soft(px + 0.064, floorY + 0.024, pz - 0.035, 0.001, 0.005, 0.005, led, 0.0005, false);
-        // Regleta blanca de 6 tomas pegada al fondo del módulo central + cable de red amarillo
+        // Regleta blanca de 6 tomas pegada al fondo izquierdo + cable de red amarillo
         soft(1.93, floorY + 0.02, tvZ - 0.22, 0.045, 0.035, 0.26, mats.white, 0.005, false);
         rod([rx - 0.02, floorY + 0.012, rz - 0.05], [px - 0.04, floorY + 0.012, pz + 0.04], 0.003, lan);
       }
-      // 3 puertas clicables BJÖRKÖVIKEN (palillería vertical de roble natural, 60 × 38 cm)
+      // 2 puertas laterales clicables BJÖRKÖVIKEN (palillería vertical de chapa de roble, 60 × 38 cm);
+      // el módulo central (k = 1) queda abierto por diseño para ventilación natural sin agujerear el mueble.
       const slatDark = mats.oakSlatGap || (mats.oakSlatGap = new THREE.MeshStandardMaterial({ color: '#6b553b', roughness: 0.9 }));
-      [0, 1, 2].forEach((k) => {
-        // Bisagra en el borde exterior (mód. 0 abre hacia −z; mód. 1 y 2 abren hacia +z)
+      [0, 2].forEach((k) => {
         const hingeRight = k === 0,
           hingeZ = bz0 + k * 0.6 + (hingeRight ? 0.004 : 0.596),
           dir = hingeRight ? 1 : -1,
           doorPivot = new THREE.Group();
         doorPivot.position.set(1.9 + bd + 0.01, byc, hingeZ);
         parent.add(doorPivot);
-        // Hoja base + listones verticales de roble claro (aspecto BJÖRKÖVIKEN)
         soft(0, 0, dir * 0.296, 0.016, bh - 0.006, 0.592, slatDark, 0.002, false, doorPivot);
         for (let i = 0; i < 16; i++) {
           const sz = dir * (0.018 + i * 0.037);
@@ -1381,69 +1377,55 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     const L = tgMed ? 1.1 : 1.0,
       W = tgMed ? 0.6 : 0.45,
       dir = tm ? 1 : -1; // hacia dónde mira el sofá
-    // Banco baúl tapizado HOMCOM 61 L beige (101 × 38,5 × 44,5 cm, patas metálicas negras y tirador):
+    // Banco con almacenaje IKEA VALTORP Viarp beige/marrón (103 × 46 × 47 cm, patas de acero negras):
     // `alongX`, el largo en x; `rotY`, giro opcional.
-    const bench = (x, z, alongX, len = 1.01, dep = 0.385, rotY = 0) => {
+    const bench = (x, z, alongX, len = 1.03, dep = 0.46, rotY = 0) => {
       tag('bench');
       const w = alongX ? len : dep,
         d = alongX ? dep : len,
-        f = mats.benchBeige || (mats.benchBeige = Object.assign(fabric('#d7cebe'), { map: melange, bumpScale: 0.006 })),
-        legH = 0.13,
-        boxH = 0.24,
-        lidH = 0.075,
+        f = mats.benchBeige || (mats.benchBeige = Object.assign(fabric('#cfc4b3'), { map: melange, bumpScale: 0.006 })),
+        legH = 0.14,
+        boxH = 0.245,
+        lidH = 0.085,
         bg = new THREE.Group();
       bg.position.set(x, 0, z);
       bg.rotation.y = rotY;
       parent.add(bg);
-      soft(0, legH + boxH / 2, 0, w, boxH, d, f, 0.02, true, bg);
-      soft(0, legH + boxH + lidH / 2, 0, w + 0.01, lidH, d + 0.01, f, 0.032, true, bg);
-      // Tirador de tela en el frente de la tapa
-      soft(0, legH + boxH, -d / 2 - 0.006, 0.035, 0.035, 0.012, f, 0.005, false, bg);
-      for (const sx of [-(w / 2 - 0.05), w / 2 - 0.05])
-        for (const sz of [-(d / 2 - 0.045), d / 2 - 0.045])
-          rod([sx * 0.94, legH + 0.01, sz * 0.9], [sx, 0.005, sz], 0.012, mats.dark, bg);
+      soft(0, legH + boxH / 2, 0, w, boxH, d, f, 0.022, true, bg);
+      soft(0, legH + boxH + lidH / 2, 0, w + 0.01, lidH, d + 0.01, f, 0.036, true, bg);
+      for (const sx of [-(w / 2 - 0.06), w / 2 - 0.06])
+        for (const sz of [-(d / 2 - 0.055), d / 2 - 0.055])
+          rod([sx * 0.94, legH + 0.01, sz * 0.9], [sx, 0.005, sz], 0.011, mats.dark, bg);
       contact(x, z, w + 0.06, d + 0.06);
       tag(null);
     };
     if (va) {
-      // Salón definitivo (10/12/2026): IKEA SALTSJÖBADEN Blekinge blanco (front 3,53, z 4,76–6,61)
-      // + Voleró Ulisse Mediano Roble claro (clicable para subir/bajar) + banco baúl HOMCOM 61 L
-      // (separado 8 cm de la pared para que las cortinas caigan limpias por detrás) + silla FRÖSVI.
+      // Salón definitivo (14/12/2026): IKEA SALTSJÖBADEN Vittangi beige claro (front 3,53, z 4,76–6,61)
+      // + Voleró Ulisse Mediano Roble claro (clicable) + banco IKEA VALTORP 103 × 46 × 47 cm (enrasado
+      // con el sofá dejando 9 cm tras las cortinas y 7 cm al brazo) + 2× FRÖSVI acolchadas / TONSTAD dorm 1.
       if (tgBed) {
-        // Cama king size de 161 × 198 abierta (x_local 2,50–4,58, z 4,88–6,49).
-        // Mesa cerrada y baja (30 cm, clicable hasta 66 cm) al norte de la cama (x_local 2,53–3,63, z 4,25–4,85):
-        // deja 55–58 cm libres junto a la tele, 41 cm delante del dorm. 2 y puerta 90° libre.
         ulisse(3.08, 4.55, W, L, 0.3, false, { low: 0.3, high: 0.66 });
-        bench(4.06, 6.94, true, 1.01, 0.385);
+        bench(4.055, 6.91, true, 1.03, 0.46);
       } else if (tgOpen) {
-        // Comida con 6 invitados: mesa abierta (110 × 120) a 66 cm (clicable para bajar a 40 cm),
-        // solapando 7 cm el frente del asiento de 46 cm para meter las rodillas cómodamente.
-        // 3 en los 161 cm del SALTSJÖBADEN, 2 en el banco baúl al norte y 1 en FRÖSVI al sur.
         const cx = front + 0.07 - 0.55,
           oz = 5.4,
           topG = ulisse(cx, oz, 1.2, 0.55, 0.66, true, { low: 0.4, high: 0.66, startsOpen: true });
         for (const dz of [-0.28, 0.06, 0.4]) plate(0.4, dz, 0, topG);
         for (const dx of [-0.32, 0.02]) plate(dx, -0.46, 0, topG);
         plate(-0.12, 0.46, 0, topG);
-        bench(cx - 0.06, oz - 0.6 - 0.25, true, 1.01, 0.385);
+        bench(cx - 0.06, oz - 0.6 - 0.27, true, 1.03, 0.46);
         foldChair(cx, oz + 0.6 + 0.25, 0);
       } else if (tgMeal) {
-        // Comer dos viendo la tele: mesa subida a 64 cm (clicable para bajar a 40 cm)
-        // y arrimada a 5 cm del sofá, tele de 65" de frente y ~93 cm de paso libre.
         const cx = front - 0.05 - W / 2,
           topG = ulisse(cx, 5.69, L, W, 0.64, false, { low: 0.4, high: 0.64, startsOpen: true });
         for (const dz of [-0.26, 0.26]) plate(0.05, dz, 0, topG);
-        bench(4.06, 6.94, true, 1.01, 0.385);
+        bench(4.055, 6.91, true, 1.03, 0.46);
       } else if (vaTv) {
-        // Tele con invitados (5 personas): 3 en los 161 cm del SALTSJÖBADEN y 2 en el banco baúl de 101 cm
-        // en el rincón de la ventana, girado ligeramente hacia la tele (fuera del giro de la puerta).
         ulisse(front - 0.12 - W / 2, 5.45, L, W, 0.38, false, { low: 0.38, high: 0.66 });
-        bench(4.08, 6.92, true, 1.01, 0.385, 0.14);
+        bench(4.06, 6.9, true, 1.03, 0.46, 0.14);
       } else {
-        // A diario: mesa baja (40 cm, clicable para subir a 66 cm) centrada delante del sofá;
-        // banco baúl bajo la ventana (8 cm separado de la pared para cortinas, puerta 90° libre).
         ulisse(front - 0.12 - W / 2, 5.69, L, W, 0.4, false, { low: 0.4, high: 0.66 });
-        bench(4.06, 6.94, true, 1.01, 0.385);
+        bench(4.055, 6.91, true, 1.03, 0.46);
       }
     } else if (ea) {
       // Prueba E (10/12/2026): ÄLVDALEN (194 × 82, z 4,66–6,60) + Voleró Ulisse Mediano + banco baúl
@@ -1646,16 +1628,17 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     tag(null);
   }
   {
-    // Zapatero IKEA BISSA, efecto roble: 49 × 28 × 93 cm, dos frentes abatibles. En la esquina
-    // que queda detrás de la puerta de entrada abierta; hay que fijarlo a la pared.
+    // Zapatero IKEA BISSA, blanco mate (705.302.56): 49 × 28 × 93 cm, dos frentes abatibles.
+    // Se funde limpio con la pared blanca detrás de la puerta de entrada sin chocar con la chapa de roble.
     tag('shoe');
-    soft(2.195, 0.465, 7.08, 0.49, 0.93, 0.28, mats.oakFoil, 0.006);
-    // Los dos frentes son abatibles: al pulsarlos basculan hacia fuera desde su borde inferior.
+    const bMat = va ? mats.ikeaWhite : mats.oakFoil,
+      bFront = va ? mats.ikeaWhite : mats.oakFoilFront;
+    soft(2.195, 0.465, 7.08, 0.49, 0.93, 0.28, bMat, 0.006);
     [0.3, 0.7].forEach((y, k) => {
       const front = new THREE.Group();
       front.position.set(2.195, y - 0.185, 6.936);
       parent.add(front);
-      soft(0, 0.185, 0, 0.43, 0.37, 0.012, mats.oakFoilFront, 0.004, false, front);
+      soft(0, 0.185, 0, 0.43, 0.37, 0.012, bFront, 0.004, false, front);
       soft(0, 0.38, 0.002, 0.41, 0.012, 0.01, mats.dark, 0.003, false, front);
       soft(0, 0.12, 0.07, 0.4, 0.012, 0.13, mats.dark, 0.003, false, front);
       register({ id: `shoe-front-${k}`, kind: 'tilt', object: front, open: -0.6 });
@@ -1955,10 +1938,12 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
       sym = bed1Layout === 'sym',
       fixedDesk = bed1Layout === 'desk' || bed1Layout === 'desknight',
       dresser = bed1Layout === 'desk',
-      L = king ? 2.07 : 1.97,
-      W = king ? 1.67 : 1.42,
+      L = king ? 1.92 : 1.92,
+      W = king ? 1.52 : 1.37,
       x0 = 0.06,
       // Centrada entre las dos columnas de enchufes del cabecero (de 0,98 a 2,69 del balcón).
+      // Pikolin Naturbox 2.0 Natural AP 150 × 190 + Sella Cell (comprado 14/12/2026): deja ~74 cm
+      // a los pies y ~9 cm libres a cada lado hasta los enchufes.
       zc = sym ? 1.895 : 1.835,
       z0 = zc - W / 2,
       z1 = zc + W / 2;
@@ -1971,6 +1956,7 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
       id: 'bed1-canape',
       bedTag: king ? 'bed1-bed' : 'bed',
       mattressTag: king ? 'bed1-mattress' : 'mattress',
+      boxMat: mats.oak,
     });
     contact(x0 + L / 2, zc, L + 0.15, W + 0.15);
     {
@@ -1985,9 +1971,25 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
         cyl(0.035, 0.14, zc + dz, 0.014, 0.014, 0.28, mats.dark, false);
       tag(null);
     }
-    // Apliques IKEA MÅNALG de junco (35 × 18 × 29 cm) en las dos salidas de cable del cabecero.
+    // Apliques IKEA AKTERSPRING instalación fija (Ø15 × 17 cm fondo, vidrio blanco ópalo + latón cepillado):
+    // centrados en las dos salidas de cable (z 0,90 y 2,76 → 171 cm libres entre globos, cero choque con LJUSFJÄLLET 165 cm).
     tag('walllamp');
-    for (const lz of [0.9, 2.76]) soft(0.09, 1.25, lz, 0.18, 0.29, 0.35, mats.rattan, 0.08, false);
+    {
+      const brass = mats.brass || (mats.brass = new THREE.MeshStandardMaterial({ color: '#c8a862', metalness: 0.75, roughness: 0.28 })),
+        opal =
+          mats.opalGlass ||
+          (mats.opalGlass = new THREE.MeshStandardMaterial({
+            color: '#fffbf2',
+            roughness: 0.22,
+            emissive: '#ffe7b8',
+            emissiveIntensity: 0.45,
+          }));
+      for (const lz of [0.9, 2.76]) {
+        cyl(0.01, 1.22, lz, 0.05, 0.05, 0.016, brass, false).rotation.z = Math.PI / 2;
+        cyl(0.045, 1.22, lz, 0.009, 0.009, 0.06, brass, false).rotation.z = Math.PI / 2;
+        ball(0.1, 1.22, lz, 0.072, 0.072, 0.072, opal);
+      }
+    }
     tag(null);
     // Mesita IKEA STORKLINTA, efecto roble: 40 × 50 × 53 cm, dos cajones con tirador integrado.
     // Una sola, en el lado del armario.
@@ -2009,81 +2011,70 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
       }
       tag(null);
     }
-    (sym || dresser ? [] : [z1 + 0.05 + 0.3]).forEach((nz) => {
-      // Cómoda IKEA RAST de 3 cajones en pino macizo natural (60 × 35 × 59 cm, 59,99 €):
-      // punto intermedio entre la mesita de 40 y la cómoda de 70; deja 38,5 cm libres ante el
-      // armario con solo 35 cm de fondo y 3 cajones interiores de 52 × 29 cm (cabe un portátil de 16").
+    (sym || dresser ? [] : [2.98]).forEach((nz) => {
+      // Cómoda moderna IKEA BESTÅ 60 × 42 × 66,2 cm (carcasa y 2 frentes LAPPVIKEN blanco mate sin
+      // tiradores push-open + panel superior chapa de roble natural 205.199.73, 115 €): al ras del
+      // colchón (65 cm), deja 37,5 cm libres ante el armario empotrado y guarda un portátil de 16".
       tag('nightstand');
-      const g = new THREE.Group(),
-        pine = mats.pine || (mats.pine = new THREE.MeshStandardMaterial({ color: '#dfc69d', roughness: 0.72 }));
-      g.position.set(0.185, 0, nz);
+      const g = new THREE.Group();
+      g.position.set(0.22, 0, nz);
       g.rotation.y = Math.PI / 2;
       parent.add(g);
-      soft(0, 0.295, 0, 0.6, 0.59, 0.35, pine, 0.005, true, g);
-      // Reborde superior lateral característico de RAST
-      for (const sx of [-0.29, 0.29]) soft(sx, 0.596, 0, 0.02, 0.014, 0.35, pine, 0.002, false, g);
-      // 3 cajones con pomos redondos de madera
-      for (const y of [0.135, 0.31, 0.485]) {
-        soft(0, y, 0.176, 0.56, 0.165, 0.008, pine, 0.003, false, g);
-        soft(0, y + 0.084, 0.177, 0.56, 0.005, 0.004, mats.dark, 0.001, false, g);
-        cyl(0, y, 0.19, 0.015, 0.015, 0.022, pine, false, g).rotation.x = Math.PI / 2;
-      }
+      // Carcasa blanca mate 60 × 40 × 64 cm
+      soft(0, 0.32, -0.01, 0.6, 0.64, 0.4, mats.ikeaWhite, 0.004, true, g);
+      // Panel superior chapa de roble natural 60 × 42 × 2,2 cm (y 0,64–0,662)
+      soft(0, 0.651, 0, 0.6, 0.022, 0.42, mats.oak, 0.004, true, g);
+      // 2 frentes lisos LAPPVIKEN blanco mate sin tiradores (38 cm abajo + 26 cm arriba) con hendidura limpia
+      soft(0, 0.19, 0.2, 0.594, 0.374, 0.018, mats.ikeaWhite, 0.003, false, g);
+      soft(0, 0.51, 0.2, 0.594, 0.254, 0.018, mats.ikeaWhite, 0.003, false, g);
+      soft(0, 0.38, 0.201, 0.594, 0.004, 0.004, mats.dark, 0.001, false, g);
       if (fixedDesk) {
-        soft(-0.08, 0.605, 0.02, 0.2, 0.024, 0.15, mats.linenRaw, 0.004, false, g);
-        cyl(0.14, 0.635, -0.06, 0.03, 0.026, 0.08, mats.porcelain, false, g);
+        soft(-0.08, 0.674, 0.02, 0.2, 0.024, 0.15, mats.linenRaw, 0.004, false, g);
+        cyl(0.14, 0.704, -0.06, 0.03, 0.026, 0.08, mats.porcelain, false, g);
       } else {
-        cyl(0, 0.615, 0, 0.05, 0.06, 0.05, mats.porcelain, false, g);
-        cyl(0, 0.74, 0, 0.09, 0.11, 0.16, mats.cream, false, g);
+        cyl(0, 0.684, 0, 0.05, 0.06, 0.05, mats.porcelain, false, g);
+        cyl(0, 0.81, 0, 0.09, 0.11, 0.16, mats.cream, false, g);
       }
       tag(null);
     });
-    // Zona de trabajo replegable en la pared de la cabecera, entre la cama y el balcón: misma
-    // mesa abatible NORBERG y silla plegable FRÖSVI que en el dormitorio 2. Recogidas, todo el
-    // lado del balcón queda libre; la silla plegada se apoya en la pared del balcón.
+    // Zona de trabajo en la pared del cabecero, entre la cama y el balcón: escritorio moderno IKEA TONSTAD
+    // chapa de roble cepillado (75 × 60 × 75 cm) + silla totalmente tapizada TONSTAD Fridtuna beige claro.
     if (fixedDesk) {
-      // Escritorio/tocador IKEA NORDKISA de bambú natural (76 × 47 × 76 cm, 129 €): calidez japandi
-      // a juego con RAST y los apliques MÅNALG; hueco abierto a un lado + cajón pasante al otro
-      // (cabe un portátil de 13–14" y hasta 15–16" a lo largo del fondo), patas finas y travesaños bajos.
-      const dz = z0 - 0.06 - 0.38,
-        dx = 0.255,
-        bm = mats.bamboo || new THREE.MeshStandardMaterial({ color: '#cfa972', roughness: 0.62 });
+      const dz = 0.505,
+        dx = 0.31;
       tag('bed1desk');
-      // Tablero superior + balda inferior del faldón + divisoria central
-      soft(dx, 0.748, dz, 0.47, 0.022, 0.76, bm, 0.004, true);
-      soft(dx, 0.625, dz, 0.44, 0.016, 0.72, bm, 0.003, false);
-      for (const sz of [-0.36, 0, 0.36]) soft(dx, 0.686, dz + sz, 0.44, 0.11, 0.016, bm, 0.002, false);
-      // Cajón en el lado cama (+z) con uñero rebajado; lado balcón (−z) queda abierto como balda
-      soft(dx + 0.005, 0.686, dz + 0.18, 0.43, 0.1, 0.34, bm, 0.003, false);
-      soft(dx + 0.222, 0.724, dz + 0.18, 0.006, 0.024, 0.045, mats.dark, 0.001, false);
-      // 4 patas cuadradas finas de bambú + travesaños bajos en laterales y trasera
-      for (const sx of [-0.215, 0.215])
-        for (const sz of [-0.36, 0.36]) soft(dx + sx, 0.37, dz + sz, 0.028, 0.74, 0.028, bm, 0.003, false);
-      for (const sz of [-0.36, 0.36]) soft(dx, 0.18, dz + sz, 0.43, 0.024, 0.02, bm, 0.002, false);
-      soft(dx - 0.215, 0.18, dz, 0.02, 0.024, 0.72, bm, 0.002, false);
-      contact(dx, dz, 0.54, 0.82);
+      // Tablero superior chapa de roble 75 × 60 × 2,4 cm a 75 cm
+      soft(dx, 0.738, dz, 0.6, 0.024, 0.75, mats.oak, 0.004, true);
+      // Faldón con cajón integrado bajo tablero (y 0,64–0,726) y uñero fresado limpio
+      soft(dx - 0.01, 0.683, dz, 0.55, 0.086, 0.69, mats.oakApron, 0.003, false);
+      soft(dx + 0.27, 0.683, dz, 0.016, 0.078, 0.65, mats.oak, 0.003, false);
+      soft(dx + 0.28, 0.716, dz, 0.004, 0.012, 0.24, mats.dark, 0.001, false);
+      // 4 patas rectas estilizadas de roble claro
+      for (const sx of [-0.27, 0.27])
+        for (const sz of [-0.345, 0.345]) soft(dx + sx, 0.365, dz + sz, 0.034, 0.73, 0.034, mats.oakLeg, 0.004, false);
+      contact(dx, dz, 0.66, 0.82);
       // Atrezo: portátil cerrado y una taza.
-      soft(dx - 0.02, 0.768, dz - 0.08, 0.23, 0.016, 0.33, mats.metal, 0.006, false);
-      cyl(dx - 0.12, 0.805, dz + 0.22, 0.04, 0.035, 0.09, mats.porcelain, false);
-      // Silla giratoria IKEA ELDBERGET / MALSKÄR beige/blanco (49 €): compacta, altura regulable y ruedas.
+      soft(dx - 0.02, 0.758, dz - 0.08, 0.23, 0.016, 0.33, mats.metal, 0.006, false);
+      cyl(dx - 0.14, 0.795, dz + 0.22, 0.04, 0.035, 0.09, mats.porcelain, false);
+      // Silla tapizada IKEA TONSTAD Fridtuna beige claro / efecto roble (42 × 56 × 86 cm, 69 €):
+      // silla normal cómoda (sin ruedas) reutilizable en el salón cuando hay invitados.
       tag('bed1chair');
       {
         const cg = new THREE.Group(),
-          shell = mats.eldberget || (mats.eldberget = fabric('#d7cebe'));
-        cg.position.set(dx + 0.37, 0, dz);
+          uphol = mats.tonstadBeige || (mats.tonstadBeige = Object.assign(fabric('#ddd4c4'), { map: melange, bumpScale: 0.005 }));
+        cg.position.set(dx + 0.42, 0, dz);
         cg.rotation.y = Math.PI / 2;
         cg.userData.seat = { kind: 'chair' };
         parent.add(cg);
-        for (let k = 0; k < 5; k++) {
-          const a = (k / 5) * Math.PI * 2 + 0.2,
-            ex = Math.sin(a) * 0.26,
-            ez = Math.cos(a) * 0.26;
-          rod([0, 0.11, 0], [ex, 0.065, ez], 0.014, mats.ikeaWhite, cg);
-          cyl(ex, 0.028, ez, 0.026, 0.026, 0.04, mats.dark, false, cg).rotation.z = Math.PI / 2;
+        // 4 patas efecto roble claro
+        for (const sx of [-0.18, 0.18]) {
+          rod([sx, 0.45, -0.18], [sx * 1.04, 0.01, -0.2], 0.015, mats.oakLeg, cg);
+          rod([sx, 0.45, 0.19], [sx * 1.04, 0.01, 0.24], 0.015, mats.oakLeg, cg);
         }
-        cyl(0, 0.26, 0, 0.022, 0.026, 0.32, mats.ikeaWhite, false, cg);
-        soft(0, 0.44, 0, 0.44, 0.045, 0.42, shell, 0.02, true, cg);
-        const br = soft(0, 0.66, 0.19, 0.43, 0.36, 0.04, shell, 0.025, true, cg);
-        br.rotation.x = 0.14;
+        // Asiento tapizado mullido (42 × 42 cm a 47 cm) + respaldo alto totalmente tapizado hasta 86 cm
+        soft(0, 0.46, 0.01, 0.42, 0.065, 0.43, uphol, 0.022, true, cg);
+        const br = soft(0, 0.68, 0.21, 0.41, 0.39, 0.055, uphol, 0.025, true, cg);
+        br.rotation.x = 0.1;
       }
       tag(null);
       if (dresser) {
@@ -2106,16 +2097,15 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
         tag(null);
       }
       if (!dresser) {
-        // 'desknight': en vez de la cómoda junto a la cama, la mesita de 40 y una cajonera IKEA
-        // GODISHUS (60 × 40 × 60, blanca, 3 cajones) dentro del módulo derecho del armario
-        // empotrado, bajo la ropa colgada. Con 40 de fondo cabe aunque las correderas resten sitio.
+        // Cajonera IKEA LILLBERGET (70 × 43 × 68 cm, blanca, 3 cajones) dentro del módulo derecho del armario
+        // empotrado (82,5 × 52 cm útiles): cabe holgada sin rozar las correderas.
         tag('wardrobedrawers');
         const wx = 1.2375,
           wz = 4.0;
-        soft(wx, 0.3, wz, 0.6, 0.6, 0.4, mats.white || mats.cream, 0.006, false);
-        for (const y of [0.11, 0.3, 0.49]) {
-          soft(wx, y, wz - 0.202, 0.58, 0.175, 0.006, mats.cream, 0.003, false);
-          soft(wx, y + 0.07, wz - 0.206, 0.14, 0.012, 0.008, mats.metal, 0.003, false);
+        soft(wx, 0.34, wz, 0.7, 0.68, 0.43, mats.white || mats.cream, 0.006, false);
+        for (const y of [0.12, 0.34, 0.56]) {
+          soft(wx, y, wz - 0.217, 0.66, 0.195, 0.006, mats.cream, 0.003, false);
+          soft(wx, y + 0.08, wz - 0.221, 0.16, 0.012, 0.008, mats.metal, 0.003, false);
         }
         tag(null);
       }
@@ -2252,27 +2242,31 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
           btPivot.rotation.x = 1.48 * v;
         },
       });
-      // Dos sillas plegables IKEA TÄRNÖ (39 × 40 × 79 cm, acacia y acero negro), una a cada lado
+      // Dos sillas plegables cómodas IKEA NÄMMARÖ (49 × 50 × 81 cm, acacia tinte marrón claro)
+      // con cojines gruesos KUDDARNA (44 × 44 × 7 cm, beige grisáceo), una a cada lado de TORPARÖ.
       tag('balconychairs');
+      const kuddarna = mats.kuddarna || (mats.kuddarna = Object.assign(fabric('#cfc7ba'), { map: melange, bumpScale: 0.006 }));
       for (const [sx, rot] of [
-        [1.14, 0.35],
-        [2.22, -0.35],
+        [1.04, -Math.PI / 2 + 0.25],
+        [2.32, Math.PI / 2 - 0.25],
       ]) {
         const sc = new THREE.Group();
         sc.position.set(sx, 0.024, -0.5);
         sc.rotation.y = rot;
         sc.userData.seat = { kind: 'chair' };
         parent.add(sc);
-        // Asiento de 4 listones de acacia (39 × 35 cm a 45 cm)
+        // Estructura plegable de madera de acacia (listones anchos)
         for (let i = 0; i < 4; i++)
-          soft(0, 0.45, -0.12 + i * 0.08, 0.37, 0.016, 0.065, acacia, 0.004, true, sc);
-        // Respaldo de 2 listones de acacia
-        for (const y of [0.64, 0.74])
-          soft(0, y, 0.18, 0.37, 0.07, 0.016, acacia, 0.004, false, sc);
-        // Patas en tijera de acero negro
-        for (const lx of [-0.185, 0.185]) {
-          rod([lx, 0.01, -0.17], [lx, 0.78, 0.19], 0.01, mats.dark, sc);
-          rod([lx, 0.01, 0.18], [lx, 0.45, -0.16], 0.01, mats.dark, sc);
+          soft(0, 0.43, -0.15 + i * 0.1, 0.44, 0.018, 0.08, acacia, 0.004, true, sc);
+        // Cojín mullido KUDDARNA 44 × 44 × 7 cm beige grisáceo sobre el asiento
+        soft(0, 0.475, 0, 0.43, 0.068, 0.42, kuddarna, 0.025, true, sc);
+        // Respaldo alto ergonómico (hasta 81 cm) de 3 listones anchos de acacia
+        for (const [y, zOff] of [[0.6, 0.2], [0.7, 0.22], [0.79, 0.24]])
+          soft(0, y, zOff, 0.44, 0.075, 0.018, acacia, 0.004, false, sc);
+        // Patas plegables de acacia
+        for (const lx of [-0.225, 0.225]) {
+          rod([lx, 0.01, -0.2], [lx, 0.81, 0.24], 0.016, acacia, sc);
+          rod([lx, 0.01, 0.2], [lx, 0.44, -0.18], 0.016, acacia, sc);
         }
       }
       // 2 maceteros colgantes de terracota en los extremos de la barandilla + guirnalda solar SOLVINDEN
@@ -2317,20 +2311,16 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
   // cuando la mesa sube (en el sistema de la mesa: x hacia el fondo de la mesa, z a lo largo) y
   // `shift`, cuánto se sienta uno desviado del centro de la mesa.
   const plan = {
-    // El armario de 236 no cabe bajo el descuelgue del techo (2,17 m, sale 19 cm de la pared de
-    // la puerta): queda separado 19 cm de esa pared, y la mesa, 4 cm antes.
-    desk: { x: 4.48, z: 2.16, park: [-1.21, 0.22] },
-    rack: { x: 4.54, z: 3.175 },
+    // PAX de 201 cm de alto SÍ cabe bajo el descuelgue del techo (2,17 m, 19 cm): va pegado a la
+    // pared de la puerta con 100 cm completos de ancho (z 2,735–3,735), dejando 120 cm para TROTTEN.
+    desk: { x: 4.48, z: 2.1, park: [-1.21, 0.22] },
+    rack: { x: 4.54, z: 3.235 },
   };
-  // Canapé TJÅLLE de 135 × 190 (197 × 142 cm) con colchón VALEVÅG.
-  tjalle({ x: 3.855, z: 0.77, L: 1.97, W: 1.42, id: 'bed2-canape', bedTag: 'bed', mattressTag: 'mattress' });
-  contact(3.855, 0.77, 2.1, 1.6);
-  // Armario abierto a medida: estructura IKEA PAX blanca de 75 × 58 × 236 sin puertas, con
-  // interior KOMPLEMENT. De arriba abajo: balda alta para cajas; barra a 2 m, con las prendas
-  // largas (abrigos) a un lado y las cortas al otro; bajo las cortas, pilas de ropa doblada
-  // sobre una balda a 62 cm; debajo, hueco para pantalones doblados y un cajón. Baldas y barra
-  // se recolocan cada 3,2 cm. Se dibuja con la trasera en +x y el frente en −x, y luego se
-  // coloca (x, z = centro de su planta) y se gira. El cajón se abre.
+  // Canapé Pikolin Naturbox 2.0 Natural AP 135 × 190 + colchón Sella Cell (comprado 14/12/2026).
+  tjalle({ x: 3.83, z: 0.745, L: 1.92, W: 1.37, id: 'bed2-canape', bedTag: 'bed', mattressTag: 'mattress', boxMat: mats.oak });
+  contact(3.83, 0.745, 2.04, 1.54);
+  // Armario cerrado IKEA PAX 100 × 60 × 201 blanco con 2 puertas simétricas FORSAND 50 × 195 cm
+  // e interior KOMPLEMENT 100 × 58 (cabe bajo la viga de 217 cm sin hueco muerto).
   const rack = ({ x, z, rot = 0 }) => {
     const G = new THREE.Group();
     G.position.set(x, 0, z);
@@ -2338,14 +2328,14 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     parent.add(G);
     tag('rack');
     const D = 0.58,
-      W = 0.75,
-      H = 2.36,
+      W = 1.0,
+      H = 2.01,
       front = -D / 2,
       inner = W - 0.04,
       clothes = [mats.moss, mats.cream, mats.dark, mats.ochre, mats.sofaGrey, mats.sage, mats.upholstery],
       garment = (gz, hang, half, mat) => {
         const shape = new THREE.Shape();
-        rod([0, 2.025, gz], [0, 1.96, gz], 0.003, mats.alu, G);
+        rod([0, 1.725, gz], [0, 1.66, gz], 0.003, mats.alu, G);
         shape.moveTo(-0.035, 0);
         shape.lineTo(0.035, 0);
         shape.lineTo(half, -0.075);
@@ -2365,13 +2355,13 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
           }),
           mat,
           0,
-          1.96,
+          1.66,
           gz - 0.007,
           false,
           G,
         );
       },
-      pile = (pz, y, n, w = 0.26) => {
+      pile = (pz, y, n, w = 0.28) => {
         for (let i = 0; i < n; i++)
           soft(
             -0.03,
@@ -2391,37 +2381,35 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
     soft(D / 2 - 0.006, H / 2, 0, 0.006, H, inner, mats.ikeaWhite, 0.002, false, G);
     soft(0, H - 0.009, 0, D, 0.018, inner, mats.ikeaWhite, 0.003, false, G);
     soft(0, 0.035, 0, D, 0.07, inner, mats.ikeaWhite, 0.003, false, G);
-    for (const y of [2.12, 0.62, 0.3]) soft(0, y, 0, D - 0.02, 0.018, inner, mats.ikeaWhite, 0.003, false, G);
-    rod([0, 2.03, -inner / 2], [0, 2.03, inner / 2], 0.012, mats.alu, G);
-    // Largas a un lado, cortas al otro.
-    [1.28, 1.2, 1.3, 1.16].forEach((hang, i) => garment(-0.29 + i * 0.075, hang, 0.22, clothes[(i * 3) % 7]));
-    [0.72, 0.66, 0.7, 0.62, 0.68].forEach((hang, i) =>
-      garment(0.03 + i * 0.07, hang, 0.2 - (i % 2) * 0.012, clothes[(i * 2 + 1) % 7]),
+    for (const y of [1.8, 0.58, 0.3]) soft(0, y, 0, D - 0.02, 0.018, inner, mats.ikeaWhite, 0.003, false, G);
+    rod([0, 1.73, -inner / 2], [0, 1.73, inner / 2], 0.012, mats.alu, G);
+    // 1 metro entero de barra: prendas largas a la izquierda y cortas a la derecha
+    [1.12, 1.04, 1.15, 1.02, 1.08].forEach((hang, i) => garment(-0.4 + i * 0.075, hang, 0.22, clothes[(i * 3) % 7]));
+    [0.68, 0.62, 0.66, 0.6, 0.64, 0.67].forEach((hang, i) =>
+      garment(0.02 + i * 0.07, hang, 0.2 - (i % 2) * 0.012, clothes[(i * 2 + 1) % 7]),
     );
-    pile(0.17, 0.629, 9, 0.3);
-    pile(-0.17, 0.309, 5, 0.3);
-    pile(0.17, 0.309, 4, 0.3);
-    soft(0, 2.21, -0.14, 0.4, 0.15, 0.34, mats.oakFoil, 0.008, false, G);
-    soft(0, 2.19, 0.2, 0.36, 0.11, 0.24, mats.cream, 0.03, false, G);
+    pile(0.24, 0.589, 7, 0.34);
+    pile(-0.22, 0.309, 4, 0.34);
+    pile(0.22, 0.309, 4, 0.34);
+    soft(0, 1.89, -0.2, 0.4, 0.14, 0.38, mats.oakFoil, 0.008, false, G);
+    soft(0, 1.88, 0.22, 0.36, 0.11, 0.3, mats.cream, 0.03, false, G);
     const drawer = new THREE.Group();
     G.add(drawer);
     soft(front + 0.009, 0.18, 0, 0.018, 0.2, inner - 0.006, mats.ikeaWhite, 0.004, false, drawer);
     soft(0, 0.15, 0, D - 0.06, 0.13, inner - 0.05, mats.ikeaWhite, 0.004, false, drawer);
-    soft(-0.03, 0.235, -0.16, 0.38, 0.04, 0.26, mats.cream, 0.015, false, drawer);
-    soft(-0.03, 0.235, 0.16, 0.38, 0.04, 0.26, mats.sofaGrey, 0.015, false, drawer);
+    soft(-0.03, 0.235, -0.22, 0.38, 0.04, 0.32, mats.cream, 0.015, false, drawer);
+    soft(-0.03, 0.235, 0.22, 0.38, 0.04, 0.32, mats.sofaGrey, 0.015, false, drawer);
     soft(0, H / 2, 0, D, H, W, mats.ikeaWhite, 0.01, true, G).visible = false;
     contact(0, 0, D + 0.1, W + 0.1, G);
-    // Dos puertas abatibles FORSAND blancas (50 × 229 + 25 × 229 cm) clicables en el 3D:
-    // cierran completamente el armario PAX 75 × 60 × 236 para el alquiler y se abren hacia el pasillo.
+    // Dos puertas abatibles simétricas FORSAND blancas (50 × 195 + 50 × 195 cm) clicables en el 3D.
     [
-      { k: 0, w: 0.494, hingeZ: -W / 2 + 0.002, dir: 1, openSign: -1 },
-      { k: 1, w: 0.246, hingeZ: W / 2 - 0.002, dir: -1, openSign: 1 },
+      { k: 0, w: 0.495, hingeZ: -W / 2 + 0.002, dir: 1, openSign: -1 },
+      { k: 1, w: 0.495, hingeZ: W / 2 - 0.002, dir: -1, openSign: 1 },
     ].forEach(({ k, w, hingeZ, dir, openSign }) => {
       const dp = new THREE.Group();
-      dp.position.set(front - 0.01, 0.03 + 2.294 / 2, hingeZ);
+      dp.position.set(front - 0.01, 0.03 + 1.95 / 2, hingeZ);
       G.add(dp);
-      soft(0, 0, dir * (w / 2), 0.018, 2.294, w, mats.ikeaWhite, 0.003, false, dp);
-      // Tirador vertical discreto en el canto de encuentro
+      soft(0, 0, dir * (w / 2), 0.018, 1.95, w, mats.ikeaWhite, 0.003, false, dp);
       soft(-0.016, -0.05, dir * (w - 0.03), 0.012, 0.16, 0.012, mats.alu, 0.004, false, dp);
       register({
         id: `bed2-pax-door-${k}`,
