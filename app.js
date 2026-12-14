@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { furnish, bakeTexture } from './decor.mjs?v=edf548dc4168'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
+import { furnish, bakeTexture } from './decor.mjs?v=3326758f3ebf'; // subir el número al cambiar decor.mjs: el navegador lo guarda en caché
 // Techo: 2,445–2,485 medido en salón y dormitorios (02/12/2026); la cocina baja a 2,335.
 const CEIL = 2.46;
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
@@ -402,12 +402,12 @@ PRODUCTS.push(
   },
   {
     id: 'nightstand',
-    name: 'Cómoda moderna BESTÅ 60 × 42 × 66 cm, blanco mate + panel superior chapa de roble (2 cajones sin tiradores)',
+    name: 'Cómoda moderna BESTÅ / HEDEVIKEN 60 × 42 × 66 cm, 100 % chapa de roble natural (2 cajones sin tiradores)',
     seller: 'IKEA',
-    price: 115,
-    dims: '60 × 42 × 66,2 cm · estructura blanca (302.458.50, 25 €) + tapa chapa roble (205.199.73, 30 €) + cajones 15 y 25 cm (703.515.13 / 803.515.17, 25 €) + 2× riel presión (304.883.15, 20 €) + frentes LAPPVIKEN blanco 26/38 cm (102.916.78 / 002.916.74, 15 €)',
-    note: 'Decisión definitiva (14/12/2026; 100 % en stock en Vallecas). Sustituye al RAST de pino rústico por un diseño minimalista sin tiradores con chapa de roble natural arriba (exactamente la misma madera moderna que el escritorio TONSTAD y el BESTÅ del salón, y repite el código blanco+roble del armario empotrado). Altura 66 cm al ras del colchón (65 cm), deja 38 cm libres ante el armario y sus cajones (51 × 32,5 cm útiles) guardan sobradamente un portátil de 16".',
-    url: 'https://www.ikea.com/es/es/p/besta-estructura-blanco-30245850/',
+    price: 175,
+    dims: '60 × 42 × 66,2 cm · estructura efecto roble (102.473.79, 25 €) + panel superior chapa roble (205.199.73, 30 €) + cajones efecto roble 15/25 cm (503.515.14 / 603.515.18, 25 €) + 2× riel presión (304.883.15, 20 €) + frentes HEDEVIKEN chapa de roble natural 26/38 cm (804.917.11 / 004.917.05, 75 €)',
+    note: 'Decisión definitiva (14/12/2026; 100 % en stock en Vallecas). Toda en madera natural (chapa de roble cepillado sin nada de blanco) haciendo juego exacto con el canapé Pikolin Naturbox 2.0 Natural y el escritorio TONSTAD. Sin tiradores (apertura push-open), altura 66 cm casi al ras de la cama (61,5 cm), deja 41,5 cm libres ante el armario y guarda un portátil de 16". Alternativa más económica en melamina fresno (frentes FÄNRIK 705.903.87 + 905.903.86): 125 €.',
+    url: 'https://www.ikea.com/es/es/p/hedeviken-puerta-frente-cajon-chapa-roble-00491705/',
   },
   {
     id: 'bed1desk',
@@ -581,8 +581,8 @@ if (!LAYOUTS.some((l) => l.id === state.livingLayout)) state.livingLayout = defa
 const BED1_LAYOUTS = [
   {
     id: 'desknight',
-    name: 'Escritorio TONSTAD, cómoda BESTÅ roble y apliques AKTERSPRING',
-    note: 'Madera 100 % chapa de roble moderno: escritorio TONSTAD (75 × 60) con silla tapizada TONSTAD beige (reutilizable en el salón) en el lado del balcón; cómoda sin tiradores BESTÅ blanco + tapa chapa roble (60 × 42 × 66, al ras del colchón y dejando 38 cm ante el armario) en el lado del armario; apliques de globo Ø15 cm AKTERSPRING sin ningún choque con el cabecero LJUSFJÄLLET; cajonera LILLBERGET dentro del armario.',
+    name: 'Escritorio TONSTAD, cómoda BESTÅ HEDEVIKEN roble y apliques AKTERSPRING',
+    note: 'Todo en madera natural chapa de roble a juego con el canapé Pikolin Naturbox 2.0 Natural (150 × 190): escritorio TONSTAD (75 × 60) con silla tapizada TONSTAD beige (reutilizable en el salón) junto al balcón; cómoda sin tiradores BESTÅ / HEDEVIKEN 100 % chapa de roble (60 × 42 × 66, deja 41,5 cm ante el armario) junto al armario; apliques de globo Ø15 cm AKTERSPRING sin choque con el cabecero LJUSFJÄLLET; cajonera LILLBERGET dentro del armario.',
   },
   {
     id: 'desk',

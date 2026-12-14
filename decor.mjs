@@ -2012,21 +2012,21 @@ export function furnish(parent, mats, layouts = {}, register = () => {}) {
       tag(null);
     }
     (sym || dresser ? [] : [2.98]).forEach((nz) => {
-      // Cómoda moderna IKEA BESTÅ 60 × 42 × 66,2 cm (carcasa y 2 frentes LAPPVIKEN blanco mate sin
-      // tiradores push-open + panel superior chapa de roble natural 205.199.73, 115 €): al ras del
-      // colchón (65 cm), deja 37,5 cm libres ante el armario empotrado y guarda un portátil de 16".
+      // Cómoda moderna IKEA BESTÅ / HEDEVIKEN 60 × 42 × 66,2 cm 100 % madera natural (carcasa efecto
+      // roble 102.473.79 + tapa chapa roble 205.199.73 + 2 frentes HEDEVIKEN chapa de roble natural
+      // sin tiradores push-open, 175 €): a juego exacto con el canapé Pikolin Naturbox Natural y TONSTAD.
       tag('nightstand');
       const g = new THREE.Group();
       g.position.set(0.22, 0, nz);
       g.rotation.y = Math.PI / 2;
       parent.add(g);
-      // Carcasa blanca mate 60 × 40 × 64 cm
-      soft(0, 0.32, -0.01, 0.6, 0.64, 0.4, mats.ikeaWhite, 0.004, true, g);
+      // Carcasa efecto roble 60 × 40 × 64 cm
+      soft(0, 0.32, -0.01, 0.6, 0.64, 0.4, mats.oakApron, 0.004, true, g);
       // Panel superior chapa de roble natural 60 × 42 × 2,2 cm (y 0,64–0,662)
       soft(0, 0.651, 0, 0.6, 0.022, 0.42, mats.oak, 0.004, true, g);
-      // 2 frentes lisos LAPPVIKEN blanco mate sin tiradores (38 cm abajo + 26 cm arriba) con hendidura limpia
-      soft(0, 0.19, 0.2, 0.594, 0.374, 0.018, mats.ikeaWhite, 0.003, false, g);
-      soft(0, 0.51, 0.2, 0.594, 0.254, 0.018, mats.ikeaWhite, 0.003, false, g);
+      // 2 frentes lisos HEDEVIKEN chapa de roble natural sin tiradores (38 cm abajo + 26 cm arriba)
+      soft(0, 0.19, 0.2, 0.594, 0.374, 0.018, mats.oak, 0.003, false, g);
+      soft(0, 0.51, 0.2, 0.594, 0.254, 0.018, mats.oak, 0.003, false, g);
       soft(0, 0.38, 0.201, 0.594, 0.004, 0.004, mats.dark, 0.001, false, g);
       if (fixedDesk) {
         soft(-0.08, 0.674, 0.02, 0.2, 0.024, 0.15, mats.linenRaw, 0.004, false, g);
